@@ -42,7 +42,7 @@ The Vercel project `eed466-online-retail` is connected to this GitHub repository
 - Nour El-Din
 - Abdelrahman Fawzy
 - Abdelrahman Kamel
-- Abraaam Albert
+- Abraam Albert
 - Mohamed Ashraf
 
 Listing a group member here does not grant repository access.

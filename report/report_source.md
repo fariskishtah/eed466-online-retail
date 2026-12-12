@@ -530,7 +530,7 @@ Conclusion. The project delivers a reproducible, tested pipeline in which each m
 
 ## Acknowledgments
 
-This report was prepared by the EED466 project group: Faris Kishtah, Nour El-Din, Abdelrahman Fawzy, Abdelrahman Kamel, Abraaam Albert, Mohamed Ashraf. The analysis uses the UCI Online Retail dataset donated by Daqing Chen (see References).
+This report was prepared by the EED466 project group: Faris Kishtah, Nour El-Din, Abdelrahman Fawzy, Abdelrahman Kamel, Abraam Albert, Mohamed Ashraf. The analysis uses the UCI Online Retail dataset donated by Daqing Chen (see References).
 
 ## References
 

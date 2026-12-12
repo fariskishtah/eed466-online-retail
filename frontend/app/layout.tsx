@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <footer className="border-t border-line px-4 py-6 text-xs leading-relaxed text-slate-muted sm:px-8 lg:px-12">
             <div className="mx-auto max-w-[68rem]">
               Data: Chen, D. (2015). Online Retail [Dataset]. UCI Machine Learning Repository. doi:10.24432/C5BW33. Historical analysis of 2010–2011; results are precomputed offline and are not updated.
-              Project group: Faris Kishtah, Nour El-Din, Abdelrahman Fawzy, Abdelrahman Kamel, Abraaam Albert, Mohamed Ashraf.
+              Project group: Faris Kishtah, Nour El-Din, Abdelrahman Fawzy, Abdelrahman Kamel, Abraam Albert, Mohamed Ashraf.
             </div>
           </footer>
         </div>
