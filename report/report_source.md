@@ -530,7 +530,7 @@ Conclusion. The project delivers a reproducible, tested pipeline in which each m
 
 ## Acknowledgments
 
-Nour El-Din is credited as a contributor to this project at the request of the project owner. This credit does not itemise specific tasks, and the full group roster is not recorded in this report.
+This report was prepared by the EED466 project group: Faris Kishtah, Nour El-Din, Abdelrahman Fawzy, Abdelrahman Kamel, Abraaam Albert, Mohamed Ashraf. The analysis uses the UCI Online Retail dataset donated by Daqing Chen (see References).
 
 ## References
 

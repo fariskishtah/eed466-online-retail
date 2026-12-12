@@ -10,7 +10,8 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
-from .reporting import ROOT
+from .reporting import ROOT, load_config
+GROUP = load_config().get("group_members", [])
 
 OUT = ROOT / "outputs"
 R = json.loads((OUT / "metrics" / "all_results.json").read_text())
@@ -416,7 +417,7 @@ def content() -> Doc:
     # ---- acknowledgments + references (start a new page together, after the body)
     d.pagebreak()
     d.h(1, "Acknowledgments")
-    d.para("Nour El-Din is credited as a contributor to this project at the request of the project owner. This credit does not itemise specific tasks, and the full group roster is not recorded in this report.")
+    d.para("This report was prepared by the EED466 project group: " + ", ".join(GROUP) + ". The analysis uses the UCI Online Retail dataset donated by Daqing Chen (see References).")
     d.h(1, "References")
     refs = [
         "Chen, D. (2015). Online Retail [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5BW33",
@@ -494,7 +495,7 @@ def render_docx(d: Doc, path):
         pp = doc.add_paragraph(); pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
         _font(pp.add_run(txt), size, bold, color="1F3A5F"); pp.paragraph_format.space_after = Pt(14)
     pp = doc.add_paragraph(); pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    _font(pp.add_run("Contributor: Nour El-Din"), 11)
+    _font(pp.add_run("Group members: " + ", ".join(GROUP)), 11)
     pp = doc.add_paragraph(); pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     _font(pp.add_run(f"Generated from run of {MAN['run_timestamp_utc'][:10]} · data SHA-256 {MAN['data_sha256'][:12]}…"), 9, color="666666")
     doc.add_page_break()
@@ -594,7 +595,7 @@ def render_html(d: Doc, path):
     o.append("<div class='cover'><div style='font-size:14pt'>EED466 – Database Mining</div><div style='font-size:26pt;font-weight:700'>Term Project Technical Report</div>"
              "<div style='font-size:15pt'>From Sales Patterns to Customer Segments, Rule-Based Prediction and Product Associations</div>"
              "<div style='font-size:13pt'>UCI Online Retail dataset (ID 352)</div><div style='font-size:12pt'>Faculty of Engineering and Technology – Fall 2026</div>"
-             f"<div>Contributor: Nour El-Din</div><div style='font-size:9pt;color:#666'>Generated from run of {MAN['run_timestamp_utc'][:10]} · data SHA-256 {MAN['data_sha256'][:12]}…</div></div>")
+             f"<div style='font-size:11.5pt;max-width:15cm;margin:0 auto'><b>Group members</b><br>{' · '.join(GROUP)}</div><div style='font-size:9pt;color:#666'>Generated from run of {MAN['run_timestamp_utc'][:10]} · data SHA-256 {MAN['data_sha256'][:12]}…</div></div>")
     for b in d.blocks:
         k = b[0]
         if k == "h": o.append(f"<h{b[1]}>{H.escape(b[2])}</h{b[1]}>")

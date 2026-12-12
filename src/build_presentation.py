@@ -6,7 +6,8 @@ from pptx import Presentation
 from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN
-from .reporting import ROOT
+from .reporting import ROOT, load_config
+GROUP = load_config().get("group_members", [])
 
 OUT = ROOT / "outputs"
 R = json.loads((OUT / "metrics" / "all_results.json").read_text())
@@ -62,7 +63,10 @@ def build():
                 "Rows are invoice LINES, not complete orders",
                 "Narrative: OLAP → RFM segments → 60-day repeat-purchase rules → product associations",
                 "Methods: star-schema OLAP, K-means (+PCA), C4.5-style tree, Orange CN2, FP-Growth",
-                "Reproducible: one command, config.yaml, seed 42, 26 automated tests"], w=12)
+                "Reproducible: one command, config.yaml, seed 42, automated pytest suite"], w=12, h=4.6)
+    gt = s.shapes.add_textbox(Inches(0.5), Inches(6.2), Inches(12.3), Inches(0.9)).text_frame; gt.word_wrap = True
+    gt.text = "Group: " + ", ".join(GROUP)
+    for r in gt.paragraphs[0].runs: r.font.size = Pt(16); r.font.name = "Calibri"; r.font.color.rgb = NAVY
 
     s = slide("Data quality and analysis views",
               f"Missing CustomerID is about a quarter of lines; those rows stay in sales analyses and baskets but are excluded from customer analyses. {n(A['exact_duplicate_rows'])} exact duplicates removed, effect quantified at about 0.23% of sales. Three views instead of one destructive cleaning rule. Revenue is LineAmount in GBP, never profit.", 1.0)

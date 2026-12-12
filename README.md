@@ -37,5 +37,12 @@ The Vercel project `eed466-online-retail` is connected to this GitHub repository
 - Known nondeterminism: Orange CN2 trained on the *oversampled* training set can break ties differently between runs, so some cells of `outputs/tables/tuning_grid_validation.csv` for that unselected sensitivity variant vary slightly. Selected models, test metrics and significance results are reproduced exactly.
 - The raw data file is not redistributed. The DOCX is generated with python-docx and was not paginated through Word; the PDF is the reviewed version.
 
-## Contributors
-- **Nour El-Din** — credited as a contributor at the project owner's request. This is a credit only (no itemised tasks) and does not grant repository access. The full group roster is not recorded here and still needs confirmation.
+## Group members
+- Faris Kishtah
+- Nour El-Din
+- Abdelrahman Fawzy
+- Abdelrahman Kamel
+- Abraaam Albert
+- Mohamed Ashraf
+
+Listing a group member here does not grant repository access.

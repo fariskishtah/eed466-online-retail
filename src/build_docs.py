@@ -1,7 +1,8 @@
 """Generate docs/*.md and README.md. Numbers come from saved outputs.  python -m src.build_docs"""
 import json
 import pandas as pd
-from .reporting import ROOT
+from .reporting import ROOT, load_config
+GROUP = load_config().get("group_members", [])
 
 OUT = ROOT / "outputs"
 R = json.loads((OUT / "metrics" / "all_results.json").read_text())
@@ -264,8 +265,10 @@ The Vercel project `eed466-online-retail` is connected to this GitHub repository
 - Known nondeterminism: Orange CN2 trained on the *oversampled* training set can break ties differently between runs, so some cells of `outputs/tables/tuning_grid_validation.csv` for that unselected sensitivity variant vary slightly. Selected models, test metrics and significance results are reproduced exactly.
 - The raw data file is not redistributed. The DOCX is generated with python-docx and was not paginated through Word; the PDF is the reviewed version.
 
-## Contributors
-- **Nour El-Din** — credited as a contributor at the project owner's request. This is a credit only (no itemised tasks) and does not grant repository access. The full group roster is not recorded here and still needs confirmation.
+## Group members
+{chr(10).join('- ' + m for m in GROUP)}
+
+Listing a group member here does not grant repository access.
 """
     (ROOT / "README.md").write_text(readme)
 

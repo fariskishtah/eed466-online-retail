@@ -12,7 +12,7 @@ export default function Page() {
   const v = m.meta.versions;
   return (
     <>
-      <PageHeader eyebrow="Reference" title="Methods, report and downloads" lede="The final report and slides, how each course requirement was met, how to reproduce the results, and where the data came from." toc={[{ id: "downloads", label: "Downloads" }, { id: "requirements", label: "Requirements" }, { id: "contributors", label: "Contributors" }, { id: "reproduce", label: "Reproduce" }, { id: "libraries", label: "Libraries" }, { id: "references", label: "References" }]} />
+      <PageHeader eyebrow="Reference" title="Methods, report and downloads" lede="The final report and slides, how each course requirement was met, how to reproduce the results, and where the data came from." toc={[{ id: "downloads", label: "Downloads" }, { id: "requirements", label: "Requirements" }, { id: "contributors", label: "Group" }, { id: "reproduce", label: "Reproduce" }, { id: "libraries", label: "Libraries" }, { id: "references", label: "References" }]} />
       <Section id="downloads" title="Downloads">
         <div className="grid gap-4 md:grid-cols-2">
           {m.downloads.map((d) => (
@@ -39,8 +39,8 @@ export default function Page() {
       <Section id="requirements" title="Requirements and where to find them">
         <DataTable caption="Requirement mapping" cols={[{ key: "c", label: "Component", render: (r) => <span className="font-medium">{r.component}</span> }, { key: "w", label: "What was done", render: (r) => r.work }, { key: "p", label: "Dashboard page", render: (r) => r.page }, { key: "f", label: "Code", render: (r) => <code className="text-xs">{r.code}</code> }]} rows={m.requirements} />
       </Section>
-      <Section id="contributors" title="Contributors">
-        <Card><ul className="space-y-2 text-sm leading-relaxed">{m.contributors.map((c) => <li key={c.name}><b>{c.name}</b> — {c.note}</li>)}</ul></Card>
+      <Section id="contributors" title="Project group">
+        <Card><ul className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">{m.contributors.map((c) => <li key={c.name} className="font-medium text-navy-950">{c.name}</li>)}</ul></Card>
       </Section>
       <Section id="reproduce" title="Reproduce">
         <Card><pre className="overflow-x-auto rounded bg-canvas p-3 text-xs leading-relaxed">{m.commands.join("\n")}</pre>

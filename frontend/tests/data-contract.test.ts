@@ -132,9 +132,9 @@ describe("export reconciles", () => {
 });
 
 describe("contributors and wording", () => {
-  it("credits Nour El-Din without a placeholder roster", () => {
+  it("lists the confirmed group without placeholders", () => {
     const m = JSON.parse(fs.readFileSync(path.join(dataDir, "methodology.json"), "utf8"));
-    expect(m.contributors.map((c: { name: string }) => c.name)).toEqual(["Nour El-Din"]);
+    expect(m.contributors.map((c: { name: string }) => c.name)).toEqual(["Faris Kishtah", "Nour El-Din", "Abdelrahman Fawzy", "Abdelrahman Kamel", "Abraaam Albert", "Mohamed Ashraf"]);
     expect(JSON.stringify(m)).not.toMatch(/to be filled/i);
     expect(m.downloads.every((d: { status: string }) => d.status === "final")).toBe(true);
   });
