@@ -1,0 +1,31 @@
+# CN2 selected rules (variant: original); class 1 = purchase in next 60 days
+# coverage/precision are on the ORIGINAL (not resampled) training customers
+
+ 1. IF invoices_last_90d > 2 AND tenure_days > 255 THEN class=1
+    raw_cov=131 eff_cov=131 raw_prec=0.916 eff_prec=0.916
+ 2. IF recency_days > 146 THEN class=0
+    raw_cov=491 eff_cov=491 raw_prec=0.778 eff_prec=0.778
+ 3. IF monetary_gbp <= 256.44 AND tenure_days in (115, 185] THEN class=0
+    raw_cov=149 eff_cov=63 raw_prec=0.799 eff_prec=0.873
+ 4. IF monetary_gbp > 1339.45 AND avg_order_value_gbp in (170.75, 285] THEN class=1
+    raw_cov=71 eff_cov=39 raw_prec=0.859 eff_prec=0.872
+ 5. IF monetary_gbp > 1339.45 AND invoices_last_90d > 2 THEN class=1
+    raw_cov=212 eff_cov=71 raw_prec=0.882 eff_prec=0.803
+ 6. IF avg_order_value_gbp <= 170.75 AND recency_days in (76, 146] THEN class=0
+    raw_cov=133 eff_cov=91 raw_prec=0.789 eff_prec=0.758
+ 7. IF frequency_invoices > 4 THEN class=1
+    raw_cov=392 eff_cov=150 raw_prec=0.811 eff_prec=0.753
+ 8. IF tenure_days <= 115 AND avg_order_value_gbp in (170.75, 285] THEN class=0
+    raw_cov=98 eff_cov=95 raw_prec=0.724 eff_prec=0.747
+ 9. IF monetary_gbp <= 256.44 THEN class=0
+    raw_cov=498 eff_cov=93 raw_prec=0.769 eff_prec=0.677
+10. IF tenure_days <= 115 AND n_distinct_products <= 13 THEN class=0
+    raw_cov=184 eff_cov=44 raw_prec=0.717 eff_prec=0.727
+11. IF frequency_invoices <= 2 AND tenure_days in (185, 255] THEN class=1
+    raw_cov=244 eff_cov=69 raw_prec=0.328 eff_prec=0.609
+12. IF n_distinct_products in (13, 29] AND tenure_days in (185, 255] THEN class=0
+    raw_cov=111 eff_cov=20 raw_prec=0.649 eff_prec=0.800
+13. IF frequency_invoices in (2, 4] THEN class=1
+    raw_cov=367 eff_cov=275 raw_prec=0.499 eff_prec=0.560
+14. DEFAULT -> class=0
+    raw_cov=358 eff_cov=358 raw_prec=0.575 eff_prec=0.575

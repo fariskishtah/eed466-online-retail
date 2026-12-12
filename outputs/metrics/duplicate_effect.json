@@ -1,0 +1,8 @@
+{
+  "duplicate_rows": 5268,
+  "duplicate_rows_in_positive_view": 5226,
+  "positive_sales_before_dedup": 10666684.544,
+  "positive_sales_in_duplicates": 24573.74,
+  "share_of_positive_sales_pct": 0.2303784263857574,
+  "assumption": "Identical rows (same invoice, product, minute, quantity, price, customer) are treated as accidental repeats; this cannot be proven, so the effect is quantified."
+}

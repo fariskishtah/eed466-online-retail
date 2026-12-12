@@ -1,0 +1,9 @@
+attribute,type,description
+InvoiceNo,Nominal / identifier,6-digit invoice number; prefix 'C' marks a cancellation. One invoice has many lines.
+StockCode,Nominal / identifier,"Product (item) code; a few codes are non-merchandise (postage, fees, adjustments)."
+Description,Text / nominal,Product name as typed on the invoice line; can be missing or vary for one StockCode.
+Quantity,Numeric (integer),Units on the line; negative for cancellations/adjustments.
+InvoiceDate,Datetime,Invoice date and time (minute resolution).
+UnitPrice,Numeric (GBP),Price per unit in pounds sterling.
+CustomerID,Nominal / identifier (nullable),5-digit customer id; missing for many lines (guest/unidentified).
+Country,Nominal,Customer country; observed. No state/city is available.

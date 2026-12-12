@@ -1,0 +1,71 @@
+# Single configuration file for the EED466 Online Retail project.
+seed: 42
+
+paths:
+  raw_file: data/raw/Online Retail.xlsx
+  processed_dir: data/processed
+  cache_dir: .cache
+  figures: outputs/figures
+  tables: outputs/tables
+  rules: outputs/rules
+  metrics: outputs/metrics
+  manifest: outputs/run_manifest.json
+
+data:
+  uci_id: 352
+  url: https://archive.ics.uci.edu/static/public/352/online+retail.zip
+  doi: https://doi.org/10.24432/C5BW33
+  xlsx_name_in_zip: Online Retail.xlsx
+  advertised_rows: 541909
+  drop_exact_duplicates: true       # assumption documented in docs/methodology_decisions.md
+  # Non-merchandise stock codes (postage, fees, manual adjustments ...). Matched
+  # case-insensitively; gift vouchers by prefix. Evidence: see outputs/tables/nonmerch_codes.csv
+  nonmerch_codes: [POST, DOT, M, C2, D, S, BANK CHARGES, AMAZONFEE, CRUK, B, ADJUST, ADJUST2, TEST001, TEST002]
+  nonmerch_prefixes: ["gift_"]
+
+preprocessing:
+  sample_size: 10000
+  discretize_bins: 4
+  demo_customers: 5
+
+olap:
+  slice_country: Germany
+  dice_countries: [Germany, France, EIRE, Spain]
+  dice_quarters: ["2011Q2", "2011Q3"]
+  top_n_products: 10
+
+clustering:
+  k_range: [2, 8]
+  n_init: 20
+  min_k_for_segmentation: 3     # a business segmentation needs >2 groups; stated before inspecting results
+  min_cluster_share: 0.03       # reject solutions with a tiny 'outlier-only' cluster
+  distance_demo_customers: 4
+
+classification:
+  cutoff_date: "2011-08-31"          # end of day
+  outcome_start: "2011-09-01"
+  outcome_end_exclusive: "2011-10-31" # outcome window = [2011-09-01, 2011-10-31) = 60 days
+  split: {train: 0.6, val: 0.2, test: 0.2}
+  recent_window_days: 90
+  imbalance_minority_share_threshold: 0.35   # fixed before looking at class counts (see methodology)
+  c45:
+    min_leaf_grid: [5, 10, 20, 40]
+    max_depth: 8
+    mdl_numeric_penalty: true
+  cn2:
+    bins: 4
+    beam_width: 5
+    evaluator: laplace
+    min_cover_grid: [5, 10, 20]
+    max_len_grid: [2, 3, 4]
+    significance_alpha: 0.05
+  simplification:
+    max_rules_per_model: 6
+    max_val_macro_f1_drop: 0.005     # acceptance criterion fixed before any test evaluation
+
+association:
+  min_support: 0.01
+  min_confidence: 0.5
+  max_len: 3
+  top_rules: 10
+  min_lift_for_showcase: 1.5

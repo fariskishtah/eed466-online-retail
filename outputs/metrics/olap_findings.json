@@ -1,0 +1,30 @@
+{
+  "total_positive_sales_gbp": 10642110.804000001,
+  "total_invoices": 19960,
+  "overall_aov_gbp": 533.171883967936,
+  "uk_share_pct": 84.58607751590556,
+  "uk_invoice_share_pct": 90.2755511022044,
+  "uk_aov_gbp": 499.5695706753982,
+  "non_uk_aov_gbp_pooled": 845.1142246264811,
+  "top_non_uk_aov_country": "Netherlands",
+  "top_non_uk_aov_gbp": 3036.663191489362,
+  "peak_complete_month": "2011-11",
+  "peak_complete_month_sales_gbp": 1503866.78,
+  "median_complete_month_sales_gbp": 759194.195,
+  "peak_over_median_ratio": 1.9808723379398339,
+  "sep_to_nov_2011_share_of_complete_months_pct": 37.0996282220857,
+  "incomplete_months": [
+    {
+      "Month": "2011-12",
+      "calendar_days_covered": 9,
+      "days_in_month": 31,
+      "sales_gbp": 637790.33
+    }
+  ],
+  "merch_products": 3908,
+  "top10pct_products_share_pct": 61.920612021626766,
+  "merch_sales_gbp": 10247219.323,
+  "nonmerch_sales_gbp_in_view": 394891.4810000006,
+  "top_product": "22423 REGENCY CAKESTAND 3 TIER",
+  "top_product_sales_gbp": 174156.54
+}

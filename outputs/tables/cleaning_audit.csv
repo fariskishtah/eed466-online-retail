@@ -1,0 +1,10 @@
+step,rows_remaining_or_view_size,rows_removed_at_step,reason
+Raw file (invoice lines),541909,0,
+Remove exact duplicate rows,536641,5268,all 8 columns identical to an earlier row
+A. Audited ledger,536641,0,"signed lines, cancellations kept"
+Remove cancellation invoices (prefix C),527390,9251,InvoiceNo starts with C (case-insensitive)
+Remove Quantity <= 0 (non-C),526054,1336,stock write-offs / adjustments without a C invoice
+Remove UnitPrice <= 0,524878,1176,"free items, bad-debt adjustments"
+B. Positive purchase view,524878,0,"Quantity>0, UnitPrice>0, not cancelled"
+Remove missing CustomerID,392692,132186,needed only for customer-level analyses
+C. Identified-customer purchase view,392692,0,B with known CustomerID

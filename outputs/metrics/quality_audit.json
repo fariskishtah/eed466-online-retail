@@ -1,0 +1,57 @@
+{
+  "rows": 541909,
+  "date_min": "2010-12-01 08:26:00",
+  "date_max": "2011-12-09 12:50:00",
+  "distinct_invoices": 25900,
+  "distinct_stockcodes": 4070,
+  "distinct_customers": 4372,
+  "distinct_countries": 38,
+  "missing": {
+    "InvoiceNo": 0,
+    "StockCode": 0,
+    "Description": 1454,
+    "Quantity": 0,
+    "InvoiceDate": 0,
+    "UnitPrice": 0,
+    "CustomerID": 135080,
+    "Country": 0
+  },
+  "missing_pct": {
+    "InvoiceNo": 0.0,
+    "StockCode": 0.0,
+    "Description": 0.268,
+    "Quantity": 0.0,
+    "InvoiceDate": 0.0,
+    "UnitPrice": 0.0,
+    "CustomerID": 24.927,
+    "Country": 0.0
+  },
+  "exact_duplicate_rows": 5268,
+  "cancellation_lines": 9288,
+  "cancellation_invoices": 3836,
+  "quantity_neg_zero_pos": [
+    10624,
+    0,
+    531285
+  ],
+  "unitprice_neg_zero_pos": [
+    2,
+    2515,
+    539392
+  ],
+  "negative_qty_not_cancellation": 1336,
+  "cancellation_with_positive_qty": 0,
+  "invoice_numbers_not_matching_C?digits": [
+    "A563185",
+    "A563186",
+    "A563187"
+  ],
+  "repeated_invoice_stock_pairs_after_dedup": 5199,
+  "rows_in_repeated_pairs_after_dedup": 10615,
+  "stockcodes_with_multiple_descriptions": 647,
+  "stockcodes_with_multiple_descriptions_after_case_space_normalisation": 643,
+  "description_missing_and_price_zero": 1454,
+  "nonmerch_lines": 2946,
+  "lines_per_invoice_median": 10.0,
+  "note": "Rows are invoice LINES, not complete orders; an order/invoice has several lines."
+}

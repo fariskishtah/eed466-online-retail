@@ -1,0 +1,14 @@
+Month,days_in_month,calendar_days_covered,trading_days_observed,complete_month
+2010-12,31,31,20,True
+2011-01,31,31,24,True
+2011-02,28,28,24,True
+2011-03,31,31,27,True
+2011-04,30,30,21,True
+2011-05,31,31,25,True
+2011-06,30,30,26,True
+2011-07,31,31,26,True
+2011-08,31,31,26,True
+2011-09,30,30,26,True
+2011-10,31,31,26,True
+2011-11,30,30,26,True
+2011-12,31,9,8,False

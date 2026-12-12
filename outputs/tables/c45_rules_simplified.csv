@@ -1,0 +1,46 @@
+dataset,order,rule,n_conditions,predicted_class,raw_coverage,effective_coverage,raw_precision,effective_precision
+train_original,1,IF frequency_invoices > 13 AND monetary_gbp > 797.7 THEN class=1,2,1,62,62,1.0,1.0
+train_original,2,"IF frequency_invoices in (1, 3] AND monetary_gbp > 536 AND recency_days <= 145 AND invoices_last_90d <= 2 AND n_distinct_products <= 7 THEN class=0",5,0,7,7,1.0,1.0
+train_original,3,"IF frequency_invoices in (4, 13] AND monetary_gbp > 797.7 AND invoices_last_90d <= 1 AND tenure_days <= 269 AND recency_days > 40 THEN class=1",5,1,39,39,0.8974358974358975,0.8974358974358975
+train_original,4,"IF frequency_invoices in (4, 13] AND invoices_last_90d > 1 THEN class=1",2,1,251,251,0.8247011952191236,0.8247011952191236
+train_original,5,IF recency_days > 145 THEN class=0,1,0,498,494,0.7811244979919679,0.7854251012145749
+train_original,6,IF monetary_gbp <= 536 THEN class=0,1,0,999,595,0.7257257257257257,0.6873949579831933
+train_original,7,"IF frequency_invoices in (1, 3] AND monetary_gbp > 536 AND recency_days <= 145 AND invoices_last_90d > 2 THEN class=1",4,1,12,12,0.75,0.75
+train_original,8,"IF frequency_invoices in (4, 5] AND monetary_gbp > 797.7 AND invoices_last_90d <= 1 AND tenure_days <= 269 AND recency_days <= 40 THEN class=0",5,0,8,8,0.75,0.75
+train_original,9,"IF frequency_invoices in (4, 13] AND monetary_gbp > 797.7 AND invoices_last_90d <= 1 AND tenure_days > 269 THEN class=0",4,0,15,14,0.6666666666666666,0.6428571428571429
+train_original,10,IF frequency_invoices > 4 AND monetary_gbp <= 797.7 THEN class=0,2,0,22,7,0.6363636363636364,0.5714285714285714
+train_original,11,"IF frequency_invoices in (3, 4] THEN class=1",1,1,121,107,0.5537190082644629,0.6074766355140186
+train_original,12,IF frequency_invoices <= 1 THEN class=0,1,0,845,68,0.7325443786982249,0.6029411764705882
+train_original,13,"IF frequency_invoices in (5, 13] AND monetary_gbp > 797.7 AND invoices_last_90d <= 1 AND tenure_days <= 269 AND recency_days <= 40 THEN class=1",5,1,5,5,0.6,0.6
+train_original,14,IF monetary_gbp > 536 AND recency_days <= 145 THEN class=1,2,1,894,321,0.6554809843400448,0.5327102803738317
+train_original,15,DEFAULT -> class=0,0,0,0,0,,
+validation,1,IF frequency_invoices > 13 AND monetary_gbp > 797.7 THEN class=1,2,1,25,25,0.96,0.96
+validation,2,"IF frequency_invoices in (1, 3] AND monetary_gbp > 536 AND recency_days <= 145 AND invoices_last_90d <= 2 AND n_distinct_products <= 7 THEN class=0",5,0,8,8,0.75,0.75
+validation,3,"IF frequency_invoices in (4, 13] AND monetary_gbp > 797.7 AND invoices_last_90d <= 1 AND tenure_days <= 269 AND recency_days > 40 THEN class=1",5,1,13,13,0.9230769230769231,0.9230769230769231
+validation,4,"IF frequency_invoices in (4, 13] AND invoices_last_90d > 1 THEN class=1",2,1,68,68,0.8235294117647058,0.8235294117647058
+validation,5,IF recency_days > 145 THEN class=0,1,0,168,166,0.8035714285714286,0.8072289156626506
+validation,6,IF monetary_gbp <= 536 THEN class=0,1,0,304,172,0.7532894736842105,0.7093023255813954
+validation,7,"IF frequency_invoices in (1, 3] AND monetary_gbp > 536 AND recency_days <= 145 AND invoices_last_90d > 2 THEN class=1",4,1,3,3,0.6666666666666666,0.6666666666666666
+validation,8,"IF frequency_invoices in (4, 5] AND monetary_gbp > 797.7 AND invoices_last_90d <= 1 AND tenure_days <= 269 AND recency_days <= 40 THEN class=0",5,0,1,1,1.0,1.0
+validation,9,"IF frequency_invoices in (4, 13] AND monetary_gbp > 797.7 AND invoices_last_90d <= 1 AND tenure_days > 269 THEN class=0",4,0,8,7,0.5,0.42857142857142855
+validation,10,IF frequency_invoices > 4 AND monetary_gbp <= 797.7 THEN class=0,2,0,7,2,0.5714285714285714,0.5
+validation,11,"IF frequency_invoices in (3, 4] THEN class=1",1,1,74,68,0.6351351351351351,0.6617647058823529
+validation,12,IF frequency_invoices <= 1 THEN class=0,1,0,264,26,0.7765151515151515,0.6153846153846154
+validation,13,"IF frequency_invoices in (5, 13] AND monetary_gbp > 797.7 AND invoices_last_90d <= 1 AND tenure_days <= 269 AND recency_days <= 40 THEN class=1",5,1,5,5,0.8,0.8
+validation,14,IF monetary_gbp > 536 AND recency_days <= 145 THEN class=1,2,1,323,99,0.653250773993808,0.5252525252525253
+validation,15,DEFAULT -> class=0,0,0,0,0,,
+test,1,IF frequency_invoices > 13 AND monetary_gbp > 797.7 THEN class=1,2,1,15,15,1.0,1.0
+test,2,"IF frequency_invoices in (1, 3] AND monetary_gbp > 536 AND recency_days <= 145 AND invoices_last_90d <= 2 AND n_distinct_products <= 7 THEN class=0",5,0,7,7,0.8571428571428571,0.8571428571428571
+test,3,"IF frequency_invoices in (4, 13] AND monetary_gbp > 797.7 AND invoices_last_90d <= 1 AND tenure_days <= 269 AND recency_days > 40 THEN class=1",5,1,21,21,0.7142857142857143,0.7142857142857143
+test,4,"IF frequency_invoices in (4, 13] AND invoices_last_90d > 1 THEN class=1",2,1,78,78,0.7692307692307693,0.7692307692307693
+test,5,IF recency_days > 145 THEN class=0,1,0,179,178,0.7262569832402235,0.7303370786516854
+test,6,IF monetary_gbp <= 536 THEN class=0,1,0,325,181,0.7046153846153846,0.6464088397790055
+test,7,"IF frequency_invoices in (1, 3] AND monetary_gbp > 536 AND recency_days <= 145 AND invoices_last_90d > 2 THEN class=1",4,1,1,1,0.0,0.0
+test,8,"IF frequency_invoices in (4, 5] AND monetary_gbp > 797.7 AND invoices_last_90d <= 1 AND tenure_days <= 269 AND recency_days <= 40 THEN class=0",5,0,4,4,0.5,0.5
+test,9,"IF frequency_invoices in (4, 13] AND monetary_gbp > 797.7 AND invoices_last_90d <= 1 AND tenure_days > 269 THEN class=0",4,0,7,6,0.2857142857142857,0.3333333333333333
+test,10,IF frequency_invoices > 4 AND monetary_gbp <= 797.7 THEN class=0,2,0,7,2,0.42857142857142855,0.5
+test,11,"IF frequency_invoices in (3, 4] THEN class=1",1,1,52,46,0.6730769230769231,0.6739130434782609
+test,12,IF frequency_invoices <= 1 THEN class=0,1,0,267,19,0.7453183520599251,0.8421052631578947
+test,13,"IF frequency_invoices in (5, 13] AND monetary_gbp > 797.7 AND invoices_last_90d <= 1 AND tenure_days <= 269 AND recency_days <= 40 THEN class=1",5,1,4,4,0.75,0.75
+test,14,IF monetary_gbp > 536 AND recency_days <= 145 THEN class=1,2,1,302,102,0.5960264900662252,0.46078431372549017
+test,15,DEFAULT -> class=0,0,0,0,0,,

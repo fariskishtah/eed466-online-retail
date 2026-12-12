@@ -1,0 +1,43 @@
+dataset,order,rule,n_conditions,predicted_class,raw_coverage,effective_coverage,raw_precision,effective_precision
+train_original,1,IF invoices_last_90d > 2 AND tenure_days > 255 THEN class=1,2,1,131,131,0.916030534351145,0.916030534351145
+train_original,2,IF recency_days > 146 THEN class=0,1,0,491,491,0.7780040733197556,0.7780040733197556
+train_original,3,IF monetary_gbp <= 256.44 THEN class=0,1,0,498,265,0.7690763052208835,0.7660377358490567
+train_original,4,"IF monetary_gbp > 1339.45 AND avg_order_value_gbp in (170.75, 285] THEN class=1",2,1,71,39,0.8591549295774648,0.8717948717948718
+train_original,5,IF monetary_gbp > 1339.45 AND invoices_last_90d > 2 THEN class=1,2,1,212,71,0.8820754716981132,0.8028169014084507
+train_original,6,"IF avg_order_value_gbp <= 170.75 AND recency_days in (76, 146] THEN class=0",2,0,133,41,0.7894736842105263,0.7560975609756098
+train_original,7,IF frequency_invoices > 4 THEN class=1,1,1,392,150,0.8112244897959183,0.7533333333333333
+train_original,8,"IF tenure_days <= 115 AND avg_order_value_gbp in (170.75, 285] THEN class=0",2,0,98,36,0.7244897959183674,0.6666666666666666
+train_original,9,IF monetary_gbp <= 256.44 THEN class=0,1,0,498,0,0.7690763052208835,
+train_original,10,IF tenure_days <= 115 AND n_distinct_products <= 13 THEN class=0,2,0,184,44,0.717391304347826,0.7272727272727273
+train_original,11,"IF tenure_days in (185, 255] THEN class=1",1,1,486,192,0.4547325102880658,0.5052083333333334
+train_original,12,"IF n_distinct_products in (13, 29] AND tenure_days in (185, 255] THEN class=0",2,0,111,0,0.6486486486486487,
+train_original,13,"IF frequency_invoices in (2, 4] THEN class=1",1,1,367,172,0.4986376021798365,0.5988372093023255
+train_original,14,DEFAULT -> class=0,0,0,358,358,0.5754189944134078,0.5754189944134078
+validation,1,IF invoices_last_90d > 2 AND tenure_days > 255 THEN class=1,2,1,40,40,0.925,0.925
+validation,2,IF recency_days > 146 THEN class=0,1,0,166,166,0.8012048192771084,0.8012048192771084
+validation,3,IF monetary_gbp <= 256.44 THEN class=0,1,0,168,91,0.8035714285714286,0.7692307692307693
+validation,4,"IF monetary_gbp > 1339.45 AND avg_order_value_gbp in (170.75, 285] THEN class=1",2,1,28,15,0.8571428571428571,0.8
+validation,5,IF monetary_gbp > 1339.45 AND invoices_last_90d > 2 THEN class=1,2,1,60,20,0.9166666666666666,0.85
+validation,6,"IF avg_order_value_gbp <= 170.75 AND recency_days in (76, 146] THEN class=0",2,0,47,12,0.7659574468085106,0.75
+validation,7,IF frequency_invoices > 4 THEN class=1,1,1,123,49,0.8211382113821138,0.7755102040816326
+validation,8,"IF tenure_days <= 115 AND avg_order_value_gbp in (170.75, 285] THEN class=0",2,0,30,14,0.7333333333333333,0.5714285714285714
+validation,9,IF monetary_gbp <= 256.44 THEN class=0,1,0,168,0,0.8035714285714286,
+validation,10,IF tenure_days <= 115 AND n_distinct_products <= 13 THEN class=0,2,0,57,9,0.7894736842105263,0.6666666666666666
+validation,11,"IF tenure_days in (185, 255] THEN class=1",1,1,153,49,0.45751633986928103,0.6326530612244898
+validation,12,"IF n_distinct_products in (13, 29] AND tenure_days in (185, 255] THEN class=0",2,0,35,0,0.6285714285714286,
+validation,13,"IF frequency_invoices in (2, 4] THEN class=1",1,1,150,87,0.56,0.5862068965517241
+validation,14,DEFAULT -> class=0,0,0,111,111,0.6216216216216216,0.6216216216216216
+test,1,IF invoices_last_90d > 2 AND tenure_days > 255 THEN class=1,2,1,34,34,0.8529411764705882,0.8529411764705882
+test,2,IF recency_days > 146 THEN class=0,1,0,173,173,0.7341040462427746,0.7341040462427746
+test,3,IF monetary_gbp <= 256.44 THEN class=0,1,0,158,75,0.7721518987341772,0.7733333333333333
+test,4,"IF monetary_gbp > 1339.45 AND avg_order_value_gbp in (170.75, 285] THEN class=1",2,1,18,12,0.7222222222222222,0.75
+test,5,IF monetary_gbp > 1339.45 AND invoices_last_90d > 2 THEN class=1,2,1,61,27,0.8524590163934426,0.8518518518518519
+test,6,"IF avg_order_value_gbp <= 170.75 AND recency_days in (76, 146] THEN class=0",2,0,43,18,0.6744186046511628,0.6666666666666666
+test,7,IF frequency_invoices > 4 THEN class=1,1,1,133,58,0.7669172932330827,0.7068965517241379
+test,8,"IF tenure_days <= 115 AND avg_order_value_gbp in (170.75, 285] THEN class=0",2,0,32,13,0.625,0.5384615384615384
+test,9,IF monetary_gbp <= 256.44 THEN class=0,1,0,158,0,0.7721518987341772,
+test,10,IF tenure_days <= 115 AND n_distinct_products <= 13 THEN class=0,2,0,49,19,0.6938775510204082,0.6842105263157895
+test,11,"IF tenure_days in (185, 255] THEN class=1",1,1,174,61,0.45977011494252873,0.5409836065573771
+test,12,"IF n_distinct_products in (13, 29] AND tenure_days in (185, 255] THEN class=0",2,0,46,0,0.6086956521739131,
+test,13,"IF frequency_invoices in (2, 4] THEN class=1",1,1,125,59,0.576,0.576271186440678
+test,14,DEFAULT -> class=0,0,0,115,115,0.6173913043478261,0.6173913043478261

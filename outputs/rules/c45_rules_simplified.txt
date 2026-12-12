@@ -1,0 +1,31 @@
+# C45 simplified rules
+ 1. IF frequency_invoices > 13 AND monetary_gbp > 797.7 THEN class=1
+    raw_cov=62 eff_cov=62 raw_prec=1.000
+ 2. IF frequency_invoices in (1, 3] AND monetary_gbp > 536 AND recency_days <= 145 AND invoices_last_90d <= 2 AND n_distinct_products <= 7 THEN class=0
+    raw_cov=7 eff_cov=7 raw_prec=1.000
+ 3. IF frequency_invoices in (4, 13] AND monetary_gbp > 797.7 AND invoices_last_90d <= 1 AND tenure_days <= 269 AND recency_days > 40 THEN class=1
+    raw_cov=39 eff_cov=39 raw_prec=0.897
+ 4. IF frequency_invoices in (4, 13] AND invoices_last_90d > 1 THEN class=1
+    raw_cov=251 eff_cov=251 raw_prec=0.825
+ 5. IF recency_days > 145 THEN class=0
+    raw_cov=498 eff_cov=494 raw_prec=0.781
+ 6. IF monetary_gbp <= 536 THEN class=0
+    raw_cov=999 eff_cov=595 raw_prec=0.726
+ 7. IF frequency_invoices in (1, 3] AND monetary_gbp > 536 AND recency_days <= 145 AND invoices_last_90d > 2 THEN class=1
+    raw_cov=12 eff_cov=12 raw_prec=0.750
+ 8. IF frequency_invoices in (4, 5] AND monetary_gbp > 797.7 AND invoices_last_90d <= 1 AND tenure_days <= 269 AND recency_days <= 40 THEN class=0
+    raw_cov=8 eff_cov=8 raw_prec=0.750
+ 9. IF frequency_invoices in (4, 13] AND monetary_gbp > 797.7 AND invoices_last_90d <= 1 AND tenure_days > 269 THEN class=0
+    raw_cov=15 eff_cov=14 raw_prec=0.667
+10. IF frequency_invoices > 4 AND monetary_gbp <= 797.7 THEN class=0
+    raw_cov=22 eff_cov=7 raw_prec=0.636
+11. IF frequency_invoices in (3, 4] THEN class=1
+    raw_cov=121 eff_cov=107 raw_prec=0.554
+12. IF frequency_invoices <= 1 THEN class=0
+    raw_cov=845 eff_cov=68 raw_prec=0.733
+13. IF frequency_invoices in (5, 13] AND monetary_gbp > 797.7 AND invoices_last_90d <= 1 AND tenure_days <= 269 AND recency_days <= 40 THEN class=1
+    raw_cov=5 eff_cov=5 raw_prec=0.600
+14. IF monetary_gbp > 536 AND recency_days <= 145 THEN class=1
+    raw_cov=894 eff_cov=321 raw_prec=0.655
+15. DEFAULT -> class=0
+    raw_cov=0 eff_cov=0 raw_prec=nan

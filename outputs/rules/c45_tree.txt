@@ -1,0 +1,40 @@
+frequency_invoices <= 4  [gain=0.0985, gain_ratio=0.1413]
+    monetary_gbp <= 536  [gain=0.0238, gain_ratio=0.0318]
+        -> class 0  (train counts [719, 273])
+    monetary_gbp > 536
+        recency_days <= 145  [gain=0.0308, gain_ratio=0.0705]
+            frequency_invoices <= 1  [gain=0.0045, gain_ratio=0.0135]
+                -> class 0  (train counts [41, 27])
+            frequency_invoices > 1
+                frequency_invoices <= 3  [gain=0.0010, gain_ratio=0.0041]
+                    invoices_last_90d <= 2  [gain=0.0008, gain_ratio=0.0247]
+                        n_distinct_products <= 7  [gain=0.0019, gain_ratio=0.1548]
+                            -> class 0  (train counts [7, 0])
+                        n_distinct_products > 7
+                            -> class 1  (train counts [150, 171])
+                    invoices_last_90d > 2
+                        -> class 1  (train counts [3, 9])
+                frequency_invoices > 3
+                    -> class 1  (train counts [42, 65])
+        recency_days > 145
+            -> class 0  (train counts [73, 18])
+frequency_invoices > 4
+    monetary_gbp <= 797.7  [gain=0.0203, gain_ratio=0.1355]
+        -> class 0  (train counts [14, 8])
+    monetary_gbp > 797.7
+        frequency_invoices <= 13  [gain=0.0337, gain_ratio=0.0725]
+            invoices_last_90d <= 1  [gain=0.0105, gain_ratio=0.0275]
+                tenure_days <= 269  [gain=0.0288, gain_ratio=0.1340]
+                    recency_days <= 40  [gain=0.0769, gain_ratio=0.2234]
+                        frequency_invoices <= 5  [gain=0.0116, gain_ratio=0.0921]
+                            -> class 0  (train counts [6, 2])
+                        frequency_invoices > 5
+                            -> class 1  (train counts [2, 3])
+                    recency_days > 40
+                        -> class 1  (train counts [4, 35])
+                tenure_days > 269
+                    -> class 0  (train counts [10, 5])
+            invoices_last_90d > 1
+                -> class 1  (train counts [38, 203])
+        frequency_invoices > 13
+            -> class 1  (train counts [0, 62])

@@ -1,0 +1,842 @@
+{
+  "source": {
+    "dataset": "UCI Online Retail (id 352)",
+    "source_url": "https://archive.ics.uci.edu/static/public/352/online+retail.zip",
+    "doi": "https://doi.org/10.24432/C5BW33",
+    "retrieval_or_file_date": "2026-12-12",
+    "file": "data/raw/Online Retail.xlsx",
+    "sha256": "43465a06f2ccf7c8b5bd2892bc7defb52f97487934fe93b16ae4c3936424676d",
+    "size_bytes": 23715344,
+    "rows": 541909,
+    "columns": [
+      "InvoiceNo",
+      "StockCode",
+      "Description",
+      "Quantity",
+      "InvoiceDate",
+      "UnitPrice",
+      "CustomerID",
+      "Country"
+    ],
+    "advertised_rows": 541909,
+    "rows_match_advertised": true,
+    "date_min": "2010-12-01 08:26:00",
+    "date_max": "2011-12-09 12:50:00"
+  },
+  "audit": {
+    "rows": 541909,
+    "date_min": "2010-12-01 08:26:00",
+    "date_max": "2011-12-09 12:50:00",
+    "distinct_invoices": 25900,
+    "distinct_stockcodes": 4070,
+    "distinct_customers": 4372,
+    "distinct_countries": 38,
+    "missing": {
+      "InvoiceNo": 0,
+      "StockCode": 0,
+      "Description": 1454,
+      "Quantity": 0,
+      "InvoiceDate": 0,
+      "UnitPrice": 0,
+      "CustomerID": 135080,
+      "Country": 0
+    },
+    "missing_pct": {
+      "InvoiceNo": 0.0,
+      "StockCode": 0.0,
+      "Description": 0.268,
+      "Quantity": 0.0,
+      "InvoiceDate": 0.0,
+      "UnitPrice": 0.0,
+      "CustomerID": 24.927,
+      "Country": 0.0
+    },
+    "exact_duplicate_rows": 5268,
+    "cancellation_lines": 9288,
+    "cancellation_invoices": 3836,
+    "quantity_neg_zero_pos": [
+      10624,
+      0,
+      531285
+    ],
+    "unitprice_neg_zero_pos": [
+      2,
+      2515,
+      539392
+    ],
+    "negative_qty_not_cancellation": 1336,
+    "cancellation_with_positive_qty": 0,
+    "invoice_numbers_not_matching_C?digits": [
+      "A563185",
+      "A563186",
+      "A563187"
+    ],
+    "repeated_invoice_stock_pairs_after_dedup": 5199,
+    "rows_in_repeated_pairs_after_dedup": 10615,
+    "stockcodes_with_multiple_descriptions": 647,
+    "stockcodes_with_multiple_descriptions_after_case_space_normalisation": 643,
+    "description_missing_and_price_zero": 1454,
+    "nonmerch_lines": 2946,
+    "lines_per_invoice_median": 10.0,
+    "note": "Rows are invoice LINES, not complete orders; an order/invoice has several lines."
+  },
+  "duplicate_effect": {
+    "duplicate_rows": 5268,
+    "duplicate_rows_in_positive_view": 5226,
+    "positive_sales_before_dedup": 10666684.544,
+    "positive_sales_in_duplicates": 24573.74,
+    "share_of_positive_sales_pct": 0.2303784263857574,
+    "assumption": "Identical rows (same invoice, product, minute, quantity, price, customer) are treated as accidental repeats; this cannot be proven, so the effect is quantified."
+  },
+  "views": {
+    "raw": 541909,
+    "ledger": 536641,
+    "purchases": 524878,
+    "identified": 392692
+  },
+  "ledger_signed_total_gbp": 9726006.954,
+  "purchase_total_gbp": 10642110.804000001,
+  "cancellation_total_gbp": -893979.73,
+  "nonpositive_noncancel_total_gbp": -22124.12,
+  "identified_customers": 4338,
+  "purchase_nonmerch_total_gbp": 394891.481,
+  "outlier_reversals": [
+    {
+      "InvoiceNo": "581483",
+      "StockCode": "23843",
+      "Quantity": 80995,
+      "LineAmount": 168469.6,
+      "reversed_by_cancellation": true,
+      "cancellation_invoice": "C581484"
+    },
+    {
+      "InvoiceNo": "541431",
+      "StockCode": "23166",
+      "Quantity": 74215,
+      "LineAmount": 77183.6,
+      "reversed_by_cancellation": true,
+      "cancellation_invoice": "C541433"
+    },
+    {
+      "InvoiceNo": "556444",
+      "StockCode": "22502",
+      "Quantity": 60,
+      "LineAmount": 38970.0,
+      "reversed_by_cancellation": true,
+      "cancellation_invoice": "C556448"
+    },
+    {
+      "InvoiceNo": "551697",
+      "StockCode": "POST",
+      "Quantity": 1,
+      "LineAmount": 8142.75,
+      "reversed_by_cancellation": true,
+      "cancellation_invoice": "C551685"
+    },
+    {
+      "InvoiceNo": "567423",
+      "StockCode": "23243",
+      "Quantity": 1412,
+      "LineAmount": 7144.719999999999,
+      "reversed_by_cancellation": false,
+      "cancellation_invoice": ""
+    },
+    {
+      "InvoiceNo": "540815",
+      "StockCode": "21108",
+      "Quantity": 3114,
+      "LineAmount": 6539.400000000001,
+      "reversed_by_cancellation": true,
+      "cancellation_invoice": "C550456"
+    }
+  ],
+  "sampling": {
+    "population_rows": 524878,
+    "sample_rows": 10000,
+    "seed": 42,
+    "replace": false,
+    "unique_rows_in_sample": 10000
+  },
+  "discretisation": {
+    "requested_bins": 4,
+    "equal_frequency_bins_obtained": 4,
+    "edges_equal_frequency": [
+      3.75,
+      306.46,
+      668.5600000000001,
+      1660.8799999999999,
+      280206.02
+    ],
+    "edges_equal_width": [
+      3.75,
+      70054.3175,
+      140104.885,
+      210155.4525,
+      280206.02
+    ]
+  },
+  "olap_cells": {
+    "base_cells_month_country_product": 66779,
+    "dense_cartesian_cells": 1937468,
+    "fact_rows": 524878
+  },
+  "olap_findings": {
+    "total_positive_sales_gbp": 10642110.804000001,
+    "total_invoices": 19960,
+    "overall_aov_gbp": 533.171883967936,
+    "uk_share_pct": 84.58607751590556,
+    "uk_invoice_share_pct": 90.2755511022044,
+    "uk_aov_gbp": 499.5695706753982,
+    "non_uk_aov_gbp_pooled": 845.1142246264811,
+    "top_non_uk_aov_country": "Netherlands",
+    "top_non_uk_aov_gbp": 3036.663191489362,
+    "peak_complete_month": "2011-11",
+    "peak_complete_month_sales_gbp": 1503866.78,
+    "median_complete_month_sales_gbp": 759194.195,
+    "peak_over_median_ratio": 1.9808723379398339,
+    "sep_to_nov_2011_share_of_complete_months_pct": 37.0996282220857,
+    "incomplete_months": [
+      {
+        "Month": "2011-12",
+        "calendar_days_covered": 9,
+        "days_in_month": 31,
+        "sales_gbp": 637790.33
+      }
+    ],
+    "merch_products": 3908,
+    "top10pct_products_share_pct": 61.920612021626766,
+    "merch_sales_gbp": 10247219.323,
+    "nonmerch_sales_gbp_in_view": 394891.4810000006,
+    "top_product": "22423 REGENCY CAKESTAND 3 TIER",
+    "top_product_sales_gbp": 174156.54
+  },
+  "rfm": {
+    "customers": 4338,
+    "reference_date": "2011-12-10",
+    "last_purchase_date": "2011-12-09",
+    "scope": "identified positive purchases, 2010-12-01 to 2011-12-09 (December 2011 is partial)"
+  },
+  "kmeans": {
+    "k": 3,
+    "selection_note": "Chosen k=3: highest silhouette among k>=3 with smallest cluster >= 3%. Highest silhouette overall is k=2.",
+    "n_init": 20,
+    "random_state": 42,
+    "silhouette_computed_on": "all customers (no sampling)",
+    "silhouette_final": 0.33720826318305847,
+    "sensitivity_ari_without_top1pct_monetary": 0.8225770251100843,
+    "sensitivity_customers_removed": 44,
+    "raw_scale_min_cluster_size": 5,
+    "raw_scale_ari_vs_final": 0.01000116334849217
+  },
+  "segments": {
+    "0": "Recent mid-value customers",
+    "1": "Lapsed / low-engagement customers",
+    "2": "Top-value loyal customers"
+  },
+  "pca": {
+    "pc1": 0.7511992771992719,
+    "pc2": 0.18739887206715522,
+    "cum_2": 0.9385981492664272,
+    "cum_3": 1.0
+  },
+  "classification": {
+    "dataset_info": {
+      "cutoff_end_of_day": "2011-08-31 23:59:59",
+      "observation_rows": 224036,
+      "outcome_rows": 86642,
+      "outcome_window_days": 60,
+      "dataset_max_timestamp": "2011-12-09 12:50:00",
+      "outcome_window_covered_by_data": true,
+      "eligible_customers": 3317,
+      "customers_active_in_outcome_not_eligible": 648,
+      "obs_max_timestamp": "2011-08-31 17:16:00",
+      "outcome_min_timestamp": "2011-09-01 08:25:00",
+      "outcome_max_timestamp": "2011-10-30 16:17:00"
+    },
+    "imbalance": {
+      "minority_share": 0.44287006331022005,
+      "criterion": "minority-class share < 35%",
+      "meaningful_imbalance": false,
+      "majority_to_minority_ratio": 1.257998638529612
+    },
+    "train_medians": {
+      "recency_days": 76.0,
+      "frequency_invoices": 2.0,
+      "monetary_gbp": 534.44,
+      "avg_order_value_gbp": 285.01,
+      "tenure_days": 185.0,
+      "n_distinct_products": 29.0,
+      "invoices_last_90d": 1.0,
+      "is_uk": 1.0
+    },
+    "bin_edges": {
+      "recency_days": [
+        1.0,
+        27.0,
+        76.0,
+        146.0,
+        274.0
+      ],
+      "frequency_invoices": [
+        1.0,
+        2.0,
+        4.0,
+        69.0
+      ],
+      "monetary_gbp": [
+        5.9,
+        256.44,
+        534.31,
+        1339.45,
+        176355.94
+      ],
+      "avg_order_value_gbp": [
+        5.9,
+        170.75,
+        285.0,
+        409.83,
+        77183.6
+      ],
+      "tenure_days": [
+        1.0,
+        115.0,
+        185.0,
+        255.0,
+        274.0
+      ],
+      "n_distinct_products": [
+        1.0,
+        13.0,
+        29.0,
+        62.0,
+        707.0
+      ],
+      "invoices_last_90d": [
+        0.0,
+        1.0,
+        2.0,
+        20.0
+      ],
+      "is_uk": [
+        0.0,
+        1.0
+      ]
+    },
+    "majority_baseline": {
+      "validation": {
+        "n": 663,
+        "accuracy": 0.5565610859728507,
+        "precision_pos": 0.0,
+        "recall_pos": 0.0,
+        "f1_pos": 0.0,
+        "precision_neg": 0.5565610859728507,
+        "recall_neg": 1.0,
+        "f1_neg": 0.7151162790697675,
+        "macro_f1": 0.35755813953488375,
+        "balanced_accuracy": 0.5,
+        "tn": 369,
+        "fp": 0,
+        "fn": 294,
+        "tp": 0,
+        "majority_class": 0
+      },
+      "test": {
+        "n": 664,
+        "accuracy": 0.5572289156626506,
+        "precision_pos": 0.0,
+        "recall_pos": 0.0,
+        "f1_pos": 0.0,
+        "precision_neg": 0.5572289156626506,
+        "recall_neg": 1.0,
+        "f1_neg": 0.7156673114119922,
+        "macro_f1": 0.3578336557059961,
+        "balanced_accuracy": 0.5,
+        "tn": 370,
+        "fp": 0,
+        "fn": 294,
+        "tp": 0,
+        "majority_class": 0
+      }
+    },
+    "oversampling": {
+      "train_original_counts": [
+        1109,
+        881
+      ],
+      "train_oversampled_counts": [
+        1109,
+        1109
+      ],
+      "validation_counts_unchanged": [
+        369,
+        294
+      ],
+      "test_counts_unchanged": [
+        370,
+        294
+      ]
+    },
+    "variant_selection": {
+      "c45": {
+        "val_macro_f1_original": 0.7154869463355794,
+        "val_macro_f1_oversampled": 0.6959360946259523,
+        "rule": "oversampled iff imbalance is meaningful AND validation macro-F1 gain > 0.01",
+        "selected_variant": "original"
+      },
+      "cn2": {
+        "val_macro_f1_original": 0.7093557257491683,
+        "val_macro_f1_oversampled": 0.7068883676774446,
+        "rule": "oversampled iff imbalance is meaningful AND validation macro-F1 gain > 0.01",
+        "selected_variant": "original"
+      }
+    },
+    "selected_params": {
+      "c45_original": {
+        "min_leaf": 5,
+        "max_depth": 8
+      },
+      "cn2_original": {
+        "min_cover": 20,
+        "max_rule_length": 2,
+        "beam_width": 5,
+        "quality": "laplace",
+        "alpha": 0.05
+      },
+      "c45_oversampled": {
+        "min_leaf": 5,
+        "max_depth": 8
+      },
+      "cn2_oversampled": {
+        "min_cover": 10,
+        "max_rule_length": 2,
+        "beam_width": 5,
+        "quality": "laplace",
+        "alpha": 0.05
+      }
+    },
+    "comparison": [
+      {
+        "model": "Majority baseline",
+        "variant": "train majority class",
+        "split": "validation",
+        "n": 663,
+        "accuracy": 0.5565610859728507,
+        "macro_f1": 0.35755813953488375,
+        "balanced_accuracy": 0.5,
+        "precision_pos": 0.0,
+        "recall_pos": 0.0,
+        "f1_pos": 0.0,
+        "tn": 369,
+        "fp": 0,
+        "fn": 294,
+        "tp": 0,
+        "n_rules": NaN,
+        "total_conditions": NaN,
+        "mean_rule_length": NaN
+      },
+      {
+        "model": "Majority baseline",
+        "variant": "train majority class",
+        "split": "test",
+        "n": 664,
+        "accuracy": 0.5572289156626506,
+        "macro_f1": 0.3578336557059961,
+        "balanced_accuracy": 0.5,
+        "precision_pos": 0.0,
+        "recall_pos": 0.0,
+        "f1_pos": 0.0,
+        "tn": 370,
+        "fp": 0,
+        "fn": 294,
+        "tp": 0,
+        "n_rules": NaN,
+        "total_conditions": NaN,
+        "mean_rule_length": NaN
+      },
+      {
+        "model": "C4.5-style",
+        "variant": "original  [selected]",
+        "split": "validation",
+        "n": 663,
+        "accuracy": 0.7209653092006033,
+        "macro_f1": 0.7154869463355794,
+        "balanced_accuracy": 0.7144101543056247,
+        "precision_pos": 0.6967509025270758,
+        "recall_pos": 0.6564625850340136,
+        "f1_pos": 0.6760070052539404,
+        "tn": 285,
+        "fp": 84,
+        "fn": 101,
+        "tp": 193,
+        "n_rules": 14.0,
+        "total_conditions": 51.0,
+        "mean_rule_length": 3.642857142857143
+      },
+      {
+        "model": "C4.5-style",
+        "variant": "original  [selected]",
+        "split": "test",
+        "n": 664,
+        "accuracy": 0.6686746987951807,
+        "macro_f1": 0.660010240655402,
+        "balanced_accuracy": 0.6590365876080162,
+        "precision_pos": 0.6401515151515151,
+        "recall_pos": 0.5748299319727891,
+        "f1_pos": 0.6057347670250897,
+        "tn": 275,
+        "fp": 95,
+        "fn": 125,
+        "tp": 169,
+        "n_rules": 14.0,
+        "total_conditions": 51.0,
+        "mean_rule_length": 3.642857142857143
+      },
+      {
+        "model": "CN2 (Orange)",
+        "variant": "original  [selected]",
+        "split": "validation",
+        "n": 663,
+        "accuracy": 0.717948717948718,
+        "macro_f1": 0.7093557257491683,
+        "balanced_accuracy": 0.7075521265416735,
+        "precision_pos": 0.7098039215686275,
+        "recall_pos": 0.6156462585034014,
+        "f1_pos": 0.6593806921675774,
+        "tn": 295,
+        "fp": 74,
+        "fn": 113,
+        "tp": 181,
+        "n_rules": 13.0,
+        "total_conditions": 22.0,
+        "mean_rule_length": 1.6923076923076923
+      },
+      {
+        "model": "CN2 (Orange)",
+        "variant": "original  [selected]",
+        "split": "test",
+        "n": 664,
+        "accuracy": 0.6882530120481928,
+        "macro_f1": 0.6771755443705125,
+        "balanced_accuracy": 0.6759054973340688,
+        "precision_pos": 0.6761133603238867,
+        "recall_pos": 0.5680272108843537,
+        "f1_pos": 0.6173752310536044,
+        "tn": 290,
+        "fp": 80,
+        "fn": 127,
+        "tp": 167,
+        "n_rules": 13.0,
+        "total_conditions": 22.0,
+        "mean_rule_length": 1.6923076923076923
+      },
+      {
+        "model": "C4.5-style",
+        "variant": "oversampled  [sensitivity]",
+        "split": "validation",
+        "n": 663,
+        "accuracy": 0.6968325791855203,
+        "macro_f1": 0.6959360946259523,
+        "balanced_accuracy": 0.6996432719429235,
+        "precision_pos": 0.6396396396396397,
+        "recall_pos": 0.7244897959183674,
+        "f1_pos": 0.679425837320574,
+        "tn": 249,
+        "fp": 120,
+        "fn": 81,
+        "tp": 213,
+        "n_rules": 13.0,
+        "total_conditions": 46.0,
+        "mean_rule_length": 3.5384615384615383
+      },
+      {
+        "model": "C4.5-style",
+        "variant": "oversampled  [sensitivity]",
+        "split": "test",
+        "n": 664,
+        "accuracy": 0.6701807228915663,
+        "macro_f1": 0.6685199242284362,
+        "balanced_accuracy": 0.6708678065820923,
+        "precision_pos": 0.6160990712074303,
+        "recall_pos": 0.6768707482993197,
+        "f1_pos": 0.6450567260940032,
+        "tn": 246,
+        "fp": 124,
+        "fn": 95,
+        "tp": 199,
+        "n_rules": 13.0,
+        "total_conditions": 46.0,
+        "mean_rule_length": 3.5384615384615383
+      },
+      {
+        "model": "CN2 (Orange)",
+        "variant": "oversampled  [sensitivity]",
+        "split": "validation",
+        "n": 663,
+        "accuracy": 0.7134238310708899,
+        "macro_f1": 0.7068883676774446,
+        "balanced_accuracy": 0.7055610862231072,
+        "precision_pos": 0.6925925925925925,
+        "recall_pos": 0.6360544217687075,
+        "f1_pos": 0.6631205673758865,
+        "tn": 286,
+        "fp": 83,
+        "fn": 107,
+        "tp": 187,
+        "n_rules": 17.0,
+        "total_conditions": 29.0,
+        "mean_rule_length": 1.7058823529411764
+      },
+      {
+        "model": "CN2 (Orange)",
+        "variant": "oversampled  [sensitivity]",
+        "split": "test",
+        "n": 664,
+        "accuracy": 0.6867469879518072,
+        "macro_f1": 0.6797714773285848,
+        "balanced_accuracy": 0.6787460930318073,
+        "precision_pos": 0.6580882352941176,
+        "recall_pos": 0.608843537414966,
+        "f1_pos": 0.6325088339222614,
+        "tn": 277,
+        "fp": 93,
+        "fn": 115,
+        "tp": 179,
+        "n_rules": 17.0,
+        "total_conditions": 29.0,
+        "mean_rule_length": 1.7058823529411764
+      },
+      {
+        "model": "C4.5-style",
+        "variant": "selected + simplified rules",
+        "split": "validation",
+        "n": 663,
+        "accuracy": 0.7209653092006033,
+        "macro_f1": 0.7159613269264169,
+        "balanced_accuracy": 0.7151014877495714,
+        "precision_pos": 0.693950177935943,
+        "recall_pos": 0.6632653061224489,
+        "f1_pos": 0.6782608695652173,
+        "tn": 283,
+        "fp": 86,
+        "fn": 99,
+        "tp": 195,
+        "n_rules": 14.0,
+        "total_conditions": 40.0,
+        "mean_rule_length": 2.857142857142857
+      },
+      {
+        "model": "C4.5-style",
+        "variant": "selected + simplified rules",
+        "split": "test",
+        "n": 664,
+        "accuracy": 0.6701807228915663,
+        "macro_f1": 0.6620488185792273,
+        "balanced_accuracy": 0.6610865968008826,
+        "precision_pos": 0.6404494382022472,
+        "recall_pos": 0.5816326530612245,
+        "f1_pos": 0.6096256684491977,
+        "tn": 274,
+        "fp": 96,
+        "fn": 123,
+        "tp": 171,
+        "n_rules": 14.0,
+        "total_conditions": 40.0,
+        "mean_rule_length": 2.857142857142857
+      },
+      {
+        "model": "CN2 (Orange)",
+        "variant": "selected + simplified rules",
+        "split": "validation",
+        "n": 663,
+        "accuracy": 0.7254901960784313,
+        "macro_f1": 0.7178644245337722,
+        "balanced_accuracy": 0.7160555279022178,
+        "precision_pos": 0.7153846153846154,
+        "recall_pos": 0.6326530612244898,
+        "f1_pos": 0.6714801444043321,
+        "tn": 295,
+        "fp": 74,
+        "fn": 108,
+        "tp": 186,
+        "n_rules": 13.0,
+        "total_conditions": 20.0,
+        "mean_rule_length": 1.5384615384615385
+      },
+      {
+        "model": "CN2 (Orange)",
+        "variant": "selected + simplified rules",
+        "split": "test",
+        "n": 664,
+        "accuracy": 0.6882530120481928,
+        "macro_f1": 0.677907835073289,
+        "balanced_accuracy": 0.6766041551755837,
+        "precision_pos": 0.6733067729083665,
+        "recall_pos": 0.5748299319727891,
+        "f1_pos": 0.6201834862385321,
+        "tn": 288,
+        "fp": 82,
+        "fn": 125,
+        "tp": 169,
+        "n_rules": 13.0,
+        "total_conditions": 20.0,
+        "mean_rule_length": 1.5384615384615385
+      }
+    ],
+    "c45_tree": {
+      "leaves": 14,
+      "depth": 7,
+      "root_feature": "frequency_invoices"
+    },
+    "root_split_example": {
+      "feature": "frequency_invoices",
+      "threshold": 4.0,
+      "parent_counts": [
+        1109.0,
+        881.0
+      ],
+      "gain": 0.09852120029363766,
+      "gain_ratio": 0.14125611717620928
+    },
+    "class_balance": {
+      "positive_class": 1,
+      "positive_meaning": "at least one positive purchase in [2011-09-01, 2011-10-31)",
+      "negative_class": 0,
+      "class0_count": 1848,
+      "class1_count": 1469,
+      "class0_pct": 55.712993668977994,
+      "class1_pct": 44.287006331022006,
+      "majority_class": 0
+    },
+    "significance": {
+      "method": "paired bootstrap over test customers (B=2000, seed 42) and exact McNemar test; models not refitted",
+      "n_test": 664,
+      "bootstrap_resamples": 2000,
+      "baseline": {
+        "accuracy": 0.5572289156626506,
+        "accuracy_ci95": [
+          0.5195783132530121,
+          0.5948795180722891
+        ],
+        "macro_f1": 0.3578336557059961,
+        "macro_f1_ci95": [
+          0.3419226957383548,
+          0.3729933899905571
+        ]
+      },
+      "c45": {
+        "accuracy": 0.6686746987951807,
+        "accuracy_ci95": [
+          0.6340361445783133,
+          0.7048192771084337
+        ],
+        "macro_f1": 0.660010240655402,
+        "macro_f1_ci95": [
+          0.623702893641661,
+          0.6962266918971219
+        ]
+      },
+      "cn2": {
+        "accuracy": 0.6882530120481928,
+        "accuracy_ci95": [
+          0.6536144578313253,
+          0.7228915662650602
+        ],
+        "macro_f1": 0.6771755443705125,
+        "macro_f1_ci95": [
+          0.6426601719399948,
+          0.7131100966663882
+        ]
+      },
+      "c45_minus_baseline": {
+        "accuracy_diff": 0.11144578313253006,
+        "accuracy_diff_ci95": [
+          0.06325301204819278,
+          0.15666415662650587
+        ],
+        "macro_f1_diff": 0.3021765849494059,
+        "macro_f1_diff_ci95": [
+          0.26258966728567706,
+          0.3385451909934268
+        ],
+        "only_first_correct": 169,
+        "only_second_correct": 95,
+        "p_value_exact_mcnemar": 6.159750597526574e-06
+      },
+      "cn2_minus_baseline": {
+        "accuracy_diff": 0.13102409638554213,
+        "accuracy_diff_ci95": [
+          0.08433734939759041,
+          0.17620481927710852
+        ],
+        "macro_f1_diff": 0.3193418886645164,
+        "macro_f1_diff_ci95": [
+          0.28091386878029684,
+          0.3572707882944787
+        ],
+        "only_first_correct": 167,
+        "only_second_correct": 80,
+        "p_value_exact_mcnemar": 3.2394100858108906e-08
+      },
+      "c45_minus_cn2": {
+        "accuracy_diff": -0.01957831325301207,
+        "accuracy_diff_ci95": [
+          -0.04668674698795183,
+          0.006024096385542244
+        ],
+        "macro_f1_diff": -0.01716530371511049,
+        "macro_f1_diff_ci95": [
+          -0.04515987506032405,
+          0.009674460051168711
+        ],
+        "only_first_correct": 37,
+        "only_second_correct": 50,
+        "p_value_exact_mcnemar": 0.1979791406725175
+      }
+    },
+    "test_n": 664,
+    "selected_models": {
+      "c45": "original",
+      "cn2": "original"
+    },
+    "simplified_summary": {
+      "c45": {
+        "n_rules": 14,
+        "total_conditions": 40
+      },
+      "cn2": {
+        "n_rules": 13,
+        "total_conditions": 20
+      }
+    }
+  },
+  "association": {
+    "invoices_in_positive_view": 19960,
+    "eligible_baskets": 19773,
+    "invoices_dropped_no_merchandise": 187,
+    "distinct_products": 3908,
+    "lines_after_merch_filter": 522540,
+    "item_incidences_after_collapse": 517292,
+    "repeated_lines_collapsed": 5248,
+    "single_item_baskets": 1500,
+    "countries_included": "all (no restriction)",
+    "basket_stats": {
+      "mean": 26.161533404136954,
+      "median": 15.0,
+      "max": 1108
+    },
+    "min_support": 0.01,
+    "min_support_baskets": 198,
+    "min_confidence": 0.5,
+    "max_len": 3,
+    "frequent_itemsets": 1981,
+    "itemsets_by_length": {
+      "1": 829,
+      "2": 894,
+      "3": 258
+    },
+    "rules": 801,
+    "showcase_rules": 10,
+    "manual_check_all_match": true,
+    "single_item_baskets_in_denominator": true
+  }
+}

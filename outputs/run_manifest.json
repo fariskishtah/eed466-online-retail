@@ -1,0 +1,601 @@
+{
+  "run_timestamp_utc": "2026-12-12T11:46:52+00:00",
+  "runtime_seconds": 26.4,
+  "data_sha256": "43465a06f2ccf7c8b5bd2892bc7defb52f97487934fe93b16ae4c3936424676d",
+  "data_source": "https://archive.ics.uci.edu/static/public/352/online+retail.zip",
+  "data_doi": "https://doi.org/10.24432/C5BW33",
+  "versions": {
+    "python": "3.11.15",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "pandas": "3.1.2",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "mlxtend": "0.25.0",
+    "openpyxl": "3.1.5",
+    "Orange3": "3.41.0",
+    "pyyaml": "6.0.4"
+  },
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_file": "data/raw/Online Retail.xlsx",
+      "processed_dir": "data/processed",
+      "cache_dir": ".cache",
+      "figures": "outputs/figures",
+      "tables": "outputs/tables",
+      "rules": "outputs/rules",
+      "metrics": "outputs/metrics",
+      "manifest": "outputs/run_manifest.json"
+    },
+    "data": {
+      "uci_id": 352,
+      "url": "https://archive.ics.uci.edu/static/public/352/online+retail.zip",
+      "doi": "https://doi.org/10.24432/C5BW33",
+      "xlsx_name_in_zip": "Online Retail.xlsx",
+      "advertised_rows": 541909,
+      "drop_exact_duplicates": true,
+      "nonmerch_codes": [
+        "POST",
+        "DOT",
+        "M",
+        "C2",
+        "D",
+        "S",
+        "BANK CHARGES",
+        "AMAZONFEE",
+        "CRUK",
+        "B",
+        "ADJUST",
+        "ADJUST2",
+        "TEST001",
+        "TEST002"
+      ],
+      "nonmerch_prefixes": [
+        "gift_"
+      ]
+    },
+    "preprocessing": {
+      "sample_size": 10000,
+      "discretize_bins": 4,
+      "demo_customers": 5
+    },
+    "olap": {
+      "slice_country": "Germany",
+      "dice_countries": [
+        "Germany",
+        "France",
+        "EIRE",
+        "Spain"
+      ],
+      "dice_quarters": [
+        "2011Q2",
+        "2011Q3"
+      ],
+      "top_n_products": 10
+    },
+    "clustering": {
+      "k_range": [
+        2,
+        8
+      ],
+      "n_init": 20,
+      "min_k_for_segmentation": 3,
+      "min_cluster_share": 0.03,
+      "distance_demo_customers": 4
+    },
+    "classification": {
+      "cutoff_date": "2011-08-31",
+      "outcome_start": "2011-09-01",
+      "outcome_end_exclusive": "2011-10-31",
+      "split": {
+        "train": 0.6,
+        "val": 0.2,
+        "test": 0.2
+      },
+      "recent_window_days": 90,
+      "imbalance_minority_share_threshold": 0.35,
+      "c45": {
+        "min_leaf_grid": [
+          5,
+          10,
+          20,
+          40
+        ],
+        "max_depth": 8,
+        "mdl_numeric_penalty": true
+      },
+      "cn2": {
+        "bins": 4,
+        "beam_width": 5,
+        "evaluator": "laplace",
+        "min_cover_grid": [
+          5,
+          10,
+          20
+        ],
+        "max_len_grid": [
+          2,
+          3,
+          4
+        ],
+        "significance_alpha": 0.05
+      },
+      "simplification": {
+        "max_rules_per_model": 6,
+        "max_val_macro_f1_drop": 0.005
+      }
+    },
+    "association": {
+      "min_support": 0.01,
+      "min_confidence": 0.5,
+      "max_len": 3,
+      "top_rules": 10,
+      "min_lift_for_showcase": 1.5
+    }
+  },
+  "seeds": {
+    "global": 42,
+    "kmeans": 42,
+    "split": 42,
+    "sampling": 42,
+    "oversampling": 42,
+    "pca": 42
+  },
+  "shapes": {
+    "raw": [
+      541909,
+      8
+    ],
+    "ledger": 536641,
+    "purchases": 524878,
+    "identified": 392692,
+    "rfm_customers": 4338,
+    "eligible_classification_customers": 3317,
+    "association_baskets_x_products": [
+      19773,
+      3908
+    ]
+  },
+  "selected_parameters": {
+    "kmeans_k": 3,
+    "classification": {
+      "c45_original": {
+        "min_leaf": 5,
+        "max_depth": 8
+      },
+      "cn2_original": {
+        "min_cover": 20,
+        "max_rule_length": 2,
+        "beam_width": 5,
+        "quality": "laplace",
+        "alpha": 0.05
+      },
+      "c45_oversampled": {
+        "min_leaf": 5,
+        "max_depth": 8
+      },
+      "cn2_oversampled": {
+        "min_cover": 10,
+        "max_rule_length": 2,
+        "beam_width": 5,
+        "quality": "laplace",
+        "alpha": 0.05
+      }
+    },
+    "selected_variants": {
+      "c45": "original",
+      "cn2": "original"
+    },
+    "association": {
+      "min_support": 0.01,
+      "min_confidence": 0.5,
+      "max_len": 3
+    }
+  },
+  "verification": {
+    "programmatic_checks": {
+      "views_reconcile_raw_to_B": true,
+      "views_reconcile_B_to_C": true,
+      "olap_fact_total_equals_view_B": true,
+      "olap_country_cube_total_equals_view_B": true,
+      "olap_month_cube_total_equals_view_B": true,
+      "aov_is_sales_over_distinct_invoices": true,
+      "product_level_invoice_counts_not_additive": true,
+      "features_use_only_pre_outcome_rows": true,
+      "outcome_rows_inside_window": true,
+      "outcome_window_covered_by_data": true,
+      "no_customer_overlap_between_splits": true,
+      "splits_cover_all_eligible_customers": true,
+      "preprocessing_fitted_on_train_only": true,
+      "both_classifiers_scored_on_identical_test_customers": true,
+      "confusion_totals_equal_test_size": true,
+      "oversampling_only_changes_train": true,
+      "association_metrics_match_direct_counts": true,
+      "all_registered_outputs_exist": true
+    },
+    "all_passed": true,
+    "pytest": {
+      "returncode": 0,
+      "summary": "31 passed in 11.88s"
+    }
+  },
+  "outputs": [
+    {
+      "kind": "json",
+      "path": "outputs/metrics/source_info.json",
+      "caption": "Source, checksum, shape, date range."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/data_dictionary.csv",
+      "caption": "Data dictionary."
+    },
+    {
+      "kind": "json",
+      "path": "outputs/metrics/quality_audit.json",
+      "caption": "Raw-file quality audit."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/missing_values.csv",
+      "caption": "Missing values per column."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/column_types.csv",
+      "caption": "Column data types as loaded."
+    },
+    {
+      "kind": "json",
+      "path": "outputs/metrics/duplicate_effect.json",
+      "caption": "Effect of removing exact duplicates."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/nonmerch_codes.csv",
+      "caption": "Non-standard stock codes and whether they are excluded as non-merchandise."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/cleaning_audit.csv",
+      "caption": "Sequential cleaning audit."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/product_description_lookup.csv",
+      "caption": "Display description per StockCode (most frequent observed)."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/outlier_summary.csv",
+      "caption": "Quantile summary of Quantity, UnitPrice and LineAmount in view B."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/top_outlier_lines.csv",
+      "caption": "Largest invoice lines in the positive purchase view."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/outlier_reversals.csv",
+      "caption": "Whether the largest lines are reversed by a same-customer cancellation."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/sampling_comparison.csv",
+      "caption": "Simple random sample (without replacement) vs population (positive purchase view)."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/discretisation_monetary.csv",
+      "caption": "Equal-frequency vs equal-width bins for customer Monetary."
+    },
+    {
+      "kind": "figure",
+      "path": "outputs/figures/discretisation_comparison.png",
+      "caption": "Customer counts per bin: equal-frequency vs equal-width (Monetary)."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/normalisation_demo.csv",
+      "caption": "Min-Max and Z-score before/after for five customers."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/transformation_mapping.csv",
+      "caption": "Which transformed data feed which analysis."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/star_schema_sizes.csv",
+      "caption": "Row counts of star-schema tables."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/dimdate_columns.csv",
+      "caption": ""
+    },
+    {
+      "kind": "figure",
+      "path": "outputs/figures/star_schema.png",
+      "caption": "Star schema (fact and dimension tables)."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/month_coverage.csv",
+      "caption": "Calendar coverage of each month in the data."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/olap_slice.csv",
+      "caption": "OLAP slice."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/olap_dice.csv",
+      "caption": "OLAP dice."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/olap_rollup_month.csv",
+      "caption": "OLAP rollup_month."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/olap_rollup_quarter.csv",
+      "caption": "OLAP rollup_quarter."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/olap_rollup_year.csv",
+      "caption": "OLAP rollup_year."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/olap_drill_month.csv",
+      "caption": "OLAP drill_month."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/olap_drill_day.csv",
+      "caption": "OLAP drill_day."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/olap_top_cells.csv",
+      "caption": "OLAP top_cells."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/finding_by_country.csv",
+      "caption": "Finding table: by_country."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/finding_aov_non_uk.csv",
+      "caption": "Finding table: aov_non_uk."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/finding_monthly.csv",
+      "caption": "Finding table: monthly."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/finding_top_products.csv",
+      "caption": "Finding table: top_products."
+    },
+    {
+      "kind": "json",
+      "path": "outputs/metrics/olap_findings.json",
+      "caption": "OLAP findings (numbers used in the report)."
+    },
+    {
+      "kind": "figure",
+      "path": "outputs/figures/olap_monthly_sales.png",
+      "caption": "Monthly positive purchase sales; December 2011 is incomplete."
+    },
+    {
+      "kind": "figure",
+      "path": "outputs/figures/olap_country.png",
+      "caption": "Sales by country and average order value by country."
+    },
+    {
+      "kind": "figure",
+      "path": "outputs/figures/olap_top_products.png",
+      "caption": "Top ten merchandise products by positive purchase sales."
+    },
+    {
+      "kind": "processed",
+      "path": "data/processed/customer_rfm.csv",
+      "caption": ""
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/rfm_skewness.csv",
+      "caption": "Skewness of RFM before/after log1p."
+    },
+    {
+      "kind": "figure",
+      "path": "outputs/figures/rfm_distributions.png",
+      "caption": "RFM distributions before and after log1p."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/distance_demo.csv",
+      "caption": "Euclidean and Manhattan distances between four customers."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/kmeans_sweep.csv",
+      "caption": "Inertia, silhouette and cluster sizes for k = 2..8."
+    },
+    {
+      "kind": "figure",
+      "path": "outputs/figures/kmeans_k_selection.png",
+      "caption": "Inertia and silhouette for k = 2..8."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/cluster_profile.csv",
+      "caption": "Cluster profiles in original RFM units."
+    },
+    {
+      "kind": "processed",
+      "path": "data/processed/customer_segments.csv",
+      "caption": ""
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/pca_explained_variance.csv",
+      "caption": "PCA explained variance."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/pca_loadings.csv",
+      "caption": "PCA loadings."
+    },
+    {
+      "kind": "figure",
+      "path": "outputs/figures/pca_clusters.png",
+      "caption": "PCA projection of the clustering features."
+    },
+    {
+      "kind": "figure",
+      "path": "outputs/figures/cluster_shares.png",
+      "caption": "Customer share and sales share per K-means segment."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/class_distribution_by_split.csv",
+      "caption": "Target class distribution per split."
+    },
+    {
+      "kind": "processed",
+      "path": "data/processed/classification_dataset.csv",
+      "caption": ""
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/cn2_bin_edges.csv",
+      "caption": "Equal-frequency bin edges learned on the training split (used by CN2)."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/tuning_grid_validation.csv",
+      "caption": "Validation macro-F1 for every hyper-parameter setting."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/rule_simplification_log.csv",
+      "caption": "Accepted rule simplifications (whole-list validation check)."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/model_comparison.csv",
+      "caption": "Validation and test performance of all locked variants."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/c45_rules_original.csv",
+      "caption": "c45 selected rules with coverage/precision."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/c45_rules_simplified.csv",
+      "caption": "c45 simplified rules."
+    },
+    {
+      "kind": "text",
+      "path": "outputs/rules/c45_rules.txt",
+      "caption": ""
+    },
+    {
+      "kind": "text",
+      "path": "outputs/rules/c45_rules_simplified.txt",
+      "caption": ""
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/cn2_rules_original.csv",
+      "caption": "cn2 selected rules with coverage/precision."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/cn2_rules_simplified.csv",
+      "caption": "cn2 simplified rules."
+    },
+    {
+      "kind": "text",
+      "path": "outputs/rules/cn2_rules.txt",
+      "caption": ""
+    },
+    {
+      "kind": "text",
+      "path": "outputs/rules/cn2_rules_simplified.txt",
+      "caption": ""
+    },
+    {
+      "kind": "text",
+      "path": "outputs/rules/c45_tree.txt",
+      "caption": ""
+    },
+    {
+      "kind": "figure",
+      "path": "outputs/figures/c45_tree.png",
+      "caption": "Pruned C4.5-style decision tree (leaf boxes show training class counts [class0, class1])."
+    },
+    {
+      "kind": "figure",
+      "path": "outputs/figures/class_distribution.png",
+      "caption": "Class distribution per split."
+    },
+    {
+      "kind": "figure",
+      "path": "outputs/figures/confusion_matrices_test.png",
+      "caption": "Test confusion matrices (rows = true class, columns = predicted class; order 0, 1)."
+    },
+    {
+      "kind": "json",
+      "path": "outputs/metrics/classification.json",
+      "caption": "Classification results (all numbers)."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/basket_size_distribution.csv",
+      "caption": "Distribution of basket sizes (distinct merchandise products per invoice)."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/association_top_rules.csv",
+      "caption": "Selected association rules."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/association_all_rules.csv",
+      "caption": "All rules above thresholds."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/association_threshold_counts.csv",
+      "caption": "Itemset and rule counts for candidate minimum supports."
+    },
+    {
+      "kind": "table",
+      "path": "outputs/tables/association_manual_verification.csv",
+      "caption": "Association metrics recomputed directly from basket counts."
+    },
+    {
+      "kind": "figure",
+      "path": "outputs/figures/association_scatter.png",
+      "caption": "Support, confidence and lift of all mined rules."
+    },
+    {
+      "kind": "json",
+      "path": "outputs/metrics/all_results.json",
+      "caption": "All computed results used by the report."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+table,rows
+FactSales,524878
+DimDate,305
+DimProduct,3922
+DimCustomer,4339
+DimCountry,38

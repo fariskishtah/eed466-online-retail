@@ -1,0 +1,9 @@
+column,pandas_dtype
+InvoiceNo,str
+StockCode,str
+Description,object
+Quantity,int64
+InvoiceDate,datetime64[us]
+UnitPrice,float64
+CustomerID,Int64
+Country,str

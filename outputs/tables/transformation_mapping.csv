@@ -1,0 +1,7 @@
+analysis,representation used,reason
+OLAP cube,Raw GBP amounts and counts (no transform),Sums and averages must stay interpretable
+K-means / distances,"log1p(R,F,M) then z-score (StandardScaler)",RFM is right-skewed; distance-based method needs comparable scales
+PCA,Same log1p + z-score matrix as K-means,PCA is scale sensitive; reuses the clustering representation
+C4.5 / CN2 classification,"Raw historical features; thresholds, medians and bins learned on TRAIN only",Trees/rules are invariant to monotone scaling; fitting on train prevents leakage
+Association rules,Binary invoice x product presence matrix,"Support/confidence/lift need item presence, not quantities"
+Min-Max / Z-score demonstration,"Applied to raw R, F, M of identified customers (illustration only)",Shows formulas; the K-means pipeline uses log1p + z-score

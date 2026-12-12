@@ -1,0 +1,9 @@
+feature,bin_edges_train_equal_frequency
+recency_days,"1, 27, 76, 146, 274"
+frequency_invoices,"1, 2, 4, 69"
+monetary_gbp,"5.9, 256.44, 534.31, 1339.45, 176356"
+avg_order_value_gbp,"5.9, 170.75, 285, 409.83, 77183.6"
+tenure_days,"1, 115, 185, 255, 274"
+n_distinct_products,"1, 13, 29, 62, 707"
+invoices_last_90d,"0, 1, 2, 20"
+is_uk,"0, 1"
