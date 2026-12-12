@@ -11,9 +11,9 @@ export default function Page() {
   const a = q.audit, t = q.totals;
   return (
     <>
-      <PageHeader title="Data quality and cleaning" lede="What the raw file contains, what was removed or kept and why, and how the three analysis views relate. Every count below comes from the saved pipeline outputs." />
+      <PageHeader eyebrow="Data · Audit and cleaning" title="Data quality and cleaning" lede="What the raw file contains, what was removed or kept and why, and how the three analysis views relate. Every count below comes from the saved pipeline outputs." toc={[{ id: "raw", label: "Raw file" }, { id: "missing", label: "Missing and duplicates" }, { id: "invalid", label: "Cancellations" }, { id: "flow", label: "Cleaning flow" }, { id: "views", label: "Analysis views" }, { id: "ledger", label: "Sales vs ledger" }]} />
 
-      <Section title="Raw file">
+      <Section id="raw" title="Raw file">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Stat label="Rows (invoice lines)" value={fmtInt(q.raw.rows)} sub={`${q.raw.columns} columns`} />
           <Stat small label="Date range" value={`${fmtDate(q.raw.date_min)} – ${fmtDate(q.raw.date_max)}`} sub="first and last invoice timestamp" />
@@ -22,7 +22,7 @@ export default function Page() {
         </div>
       </Section>
 
-      <Section title="Missing values and duplicates">
+      <Section id="missing" title="Missing values and duplicates">
         <div className="grid gap-4 lg:grid-cols-2">
           <Card title="Missing values by column">
             <ul className="space-y-2">
@@ -41,7 +41,7 @@ export default function Page() {
         </div>
       </Section>
 
-      <Section title="Cancellations and invalid values" intro="Counts are measured after exact duplicates are removed unless stated.">
+      <Section id="invalid" title="Cancellations and invalid values" intro="Counts are measured after exact duplicates are removed unless stated.">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Stat label="Cancellation lines" value={fmtInt(a.cancellation_lines)} sub={`${fmtInt(a.cancellation_invoices)} invoices starting with “C” (raw file)`} />
           <Stat label="Negative quantity, not a cancellation" value={fmtInt(a.negative_qty_not_cancellation)} sub="adjustments, damages and similar" />
@@ -50,7 +50,7 @@ export default function Page() {
         </div>
       </Section>
 
-      <Section title="Cleaning flow" intro="Rows remaining after each step, reconciled from the raw file to each analysis view.">
+      <Section id="flow" title="Cleaning flow" intro="Rows remaining after each step, reconciled from the raw file to each analysis view.">
         <DataTable caption="Cleaning flow" cols={[
           { key: "s", label: "Step", render: (r) => r.step },
           { key: "n", label: "Rows / view size", align: "right", render: (r) => fmtInt(r.rows_remaining_or_view_size) },
@@ -59,13 +59,13 @@ export default function Page() {
         ]} rows={q.flow} />
       </Section>
 
-      <Section title="Analysis views">
+      <Section id="views" title="Analysis views" intro="Each analysis uses the view that matches its question.">
         <div className="grid gap-4 md:grid-cols-3">
-          {q.view_definitions.map((v) => <Card key={v.id} title={`View ${v.id}: ${v.name}`}><div className="num text-2xl font-semibold">{fmtInt(v.rows)}</div><p className="mt-2 text-sm leading-relaxed text-slate-muted">{v.definition}</p></Card>)}
+          {q.view_definitions.map((v) => <Card key={v.id} title={`View ${v.id}: ${v.name}`}><div className="num text-2xl font-semibold text-navy-950">{fmtInt(v.rows)} <span className="text-sm font-normal text-slate-muted">rows</span></div><p className="mt-2 text-sm leading-relaxed text-slate-muted">{v.definition}</p></Card>)}
         </div>
       </Section>
 
-      <Section title="Purchase sales versus the signed ledger" intro="Two different measures. Neither is profit or reconciled accounting revenue.">
+      <Section id="ledger" title="Purchase sales versus the signed ledger" intro="Two different measures. Neither is profit or reconciled accounting revenue.">
         <Card>
           <dl className="divide-y divide-line">
             <Def term={`Positive purchase sales: ${fmtGbp(t.purchase_sales_gbp)}`}>Sum of quantity × price over view B. Used throughout this site.</Def>

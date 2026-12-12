@@ -3,8 +3,9 @@ import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Responsive
 import { fmtGbp, fmtGbpCompact, fmtInt, fmtMetric, fmtMonth, fmtPctValue } from "@/lib/format";
 import type { CountryPoint, KSweepRow, MonthPoint, Profile } from "@/lib/types";
 
-export const COLORS = { navy: "#0f2742", teal: "#0f766e", amber: "#b45309", tealLight: "#7fc4bc", grid: "#e2e8ee", axis: "#4a5d73" };
-export const SEG_COLORS = ["#0f766e", "#b45309", "#0f2742"];
+export const COLORS = { navy: "#10263f", teal: "#0f766e", amber: "#a84f08", tealLight: "#8ccfc6", grid: "#e6ebf0", axis: "#4b5d70" };
+const TT = { contentStyle: { borderRadius: 8, border: "1px solid #dfe5eb", boxShadow: "0 4px 14px rgba(16,38,63,.10)", fontSize: 13, padding: "8px 10px" }, labelStyle: { fontWeight: 600, color: "#0b1d33", marginBottom: 2 }, cursor: { fill: "rgba(15,118,110,0.06)" } };
+export const SEG_COLORS = ["#0f766e", "#a84f08", "#10263f"];
 const tick = { fontSize: 12, fill: COLORS.axis };
 
 function Frame({ height, children, label }: { height: number; children: React.ReactElement; label: string }) {
@@ -16,9 +17,9 @@ export function MonthlySalesChart({ data }: { data: MonthPoint[] }) {
     <Frame height={300} label="Bar chart of monthly positive purchase sales in GBP, December 2010 to December 2011; December 2011 is partial">
       <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
         <CartesianGrid stroke={COLORS.grid} vertical={false} />
-        <XAxis dataKey="month" tickFormatter={fmtMonth} tick={tick} interval={0} angle={-35} textAnchor="end" height={52} />
-        <YAxis tickFormatter={fmtGbpCompact} tick={tick} width={64} />
-        <Tooltip formatter={(v) => [fmtGbp(Number(v)), "Sales"]} labelFormatter={(m, p) => { const d = p?.[0]?.payload as MonthPoint | undefined; return `${fmtMonth(String(m))}${d && !d.complete ? ` — partial (${d.days_covered} of ${d.days_in_month} days)` : ""}`; }} />
+        <XAxis dataKey="month" tickFormatter={fmtMonth} tick={tick} interval="preserveStartEnd" minTickGap={6} height={32} />
+        <YAxis tickFormatter={fmtGbpCompact} tick={tick} width={56} axisLine={false} tickLine={false} />
+        <Tooltip {...TT} formatter={(v) => [fmtGbp(Number(v)), "Sales"]} labelFormatter={(m, p) => { const d = p?.[0]?.payload as MonthPoint | undefined; return `${fmtMonth(String(m))}${d && !d.complete ? ` — partial (${d.days_covered} of ${d.days_in_month} days)` : ""}`; }} />
         <Bar dataKey="sales_gbp" name="Sales" radius={[3, 3, 0, 0]}>
           {data.map((d) => <Cell key={d.month} fill={d.complete ? COLORS.teal : COLORS.amber} />)}
         </Bar>
@@ -35,7 +36,7 @@ export function CountryBars({ data }: { data: CountryPoint[] }) {
         <CartesianGrid stroke={COLORS.grid} horizontal={false} />
         <XAxis type="number" tickFormatter={fmtGbpCompact} tick={tick} />
         <YAxis type="category" dataKey="country" tick={tick} width={120} />
-        <Tooltip formatter={(v, _n, p) => [`${fmtGbp(Number(v))} (${fmtPctValue((p.payload as CountryPoint).share_pct)})`, "Sales"]} />
+        <Tooltip {...TT} formatter={(v, _n, p) => [`${fmtGbp(Number(v))} (${fmtPctValue((p.payload as CountryPoint).share_pct)})`, "Sales"]} />
         <Bar dataKey="sales_gbp" fill={COLORS.navy} radius={[0, 3, 3, 0]} />
       </BarChart>
     </Frame>
@@ -51,7 +52,7 @@ export function SimpleBars({ data, xKey, yKey, label, color = COLORS.teal, forma
         <CartesianGrid stroke={COLORS.grid} vertical={false} />
         <XAxis dataKey={xKey} tick={tick} tickFormatter={xTick} />
         <YAxis tick={tick} tickFormatter={(v) => format(Number(v))} width={64} />
-        <Tooltip formatter={(v) => [format(Number(v)), label]} />
+        <Tooltip {...TT} formatter={(v) => [format(Number(v)), label]} />
         <Bar dataKey={yKey} fill={color} radius={[3, 3, 0, 0]} />
       </BarChart>
     </Frame>
@@ -65,7 +66,7 @@ export function KSweepChart({ data, selected, best }: { data: KSweepRow[]; selec
         <CartesianGrid stroke={COLORS.grid} />
         <XAxis dataKey="k" tick={tick} label={{ value: "Number of clusters k", position: "insideBottom", offset: -2, fill: COLORS.axis, fontSize: 12 }} height={44} />
         <YAxis tick={tick} domain={[0, 0.5]} tickFormatter={(v) => fmtMetric(Number(v), 2)} width={48} />
-        <Tooltip formatter={(v) => [fmtMetric(Number(v)), "Silhouette"]} labelFormatter={(k) => `k = ${k}${Number(k) === best ? " (highest silhouette)" : ""}${Number(k) === selected ? " (selected)" : ""}`} />
+        <Tooltip {...TT} formatter={(v) => [fmtMetric(Number(v)), "Silhouette"]} labelFormatter={(k) => `k = ${k}${Number(k) === best ? " (highest silhouette)" : ""}${Number(k) === selected ? " (selected)" : ""}`} />
         <Line type="monotone" dataKey="silhouette" stroke={COLORS.navy} strokeWidth={2}
           dot={(p: { cx?: number; cy?: number; payload?: KSweepRow; index?: number }) => {
             const k = p.payload?.k; const isSel = k === selected; const isBest = k === best;
@@ -84,7 +85,7 @@ export function ShareBars({ profiles }: { profiles: Profile[] }) {
         <CartesianGrid stroke={COLORS.grid} vertical={false} />
         <XAxis dataKey="name" tick={{ ...tick, fontSize: 11 }} interval={0} tickFormatter={(s: string) => s.replace(" customers", "").replace("Lapsed / low-engagement", "Lapsed / low")} />
         <YAxis tick={tick} tickFormatter={(v) => `${v}%`} width={44} />
-        <Tooltip formatter={(v, n) => [fmtPctValue(Number(v)), n === "customers" ? "Share of customers" : "Share of sales"]} />
+        <Tooltip {...TT} formatter={(v, n) => [fmtPctValue(Number(v)), n === "customers" ? "Share of customers" : "Share of sales"]} />
         <Legend formatter={(v) => (v === "customers" ? "Share of customers" : "Share of sales")} />
         <Bar dataKey="customers" fill={COLORS.tealLight} radius={[3, 3, 0, 0]} />
         <Bar dataKey="sales" fill={COLORS.navy} radius={[3, 3, 0, 0]} />
@@ -102,7 +103,7 @@ export function PcaScatter({ rows, labels }: { rows: [number, number, number][];
         <XAxis type="number" dataKey="x" name="PC1" tick={tick} label={{ value: "PC1", position: "insideBottom", offset: -2, fill: COLORS.axis, fontSize: 12 }} height={44} />
         <YAxis type="number" dataKey="y" name="PC2" tick={tick} width={40} />
         <ZAxis range={[22, 22]} />
-        <Tooltip cursor={{ strokeDasharray: "3 3" }} formatter={(v) => fmtMetric(Number(v), 2)} />
+        <Tooltip {...TT} cursor={{ strokeDasharray: "3 3" }} formatter={(v) => fmtMetric(Number(v), 2)} />
         <Legend />
         {groups.map((g, i) => (
           <Scatter key={g} name={labels[g] ?? `Cluster ${g}`} data={rows.filter((r) => r[2] === g).map((r) => ({ x: r[0], y: r[1] }))} fill={SEG_COLORS[i % 3]} fillOpacity={0.55} />
@@ -119,10 +120,20 @@ export function OlapChart({ data, measure, format, label }: { data: { key: strin
       <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
         <CartesianGrid stroke={COLORS.grid} vertical={false} />
         <XAxis dataKey="key" tick={tick} interval={many ? Math.ceil(data.length / 12) : 0} angle={data.length > 8 ? -35 : 0} textAnchor={data.length > 8 ? "end" : "middle"} height={data.length > 8 ? 56 : 30} />
-        <YAxis tick={tick} tickFormatter={(v) => format(Number(v))} width={70} />
-        <Tooltip formatter={(v) => [format(v == null ? null : Number(v)), measure]} labelFormatter={(k, p) => `${k}${p?.[0] && !(p[0].payload as { complete: boolean }).complete ? " — partial period" : ""}`} />
+        <YAxis tick={tick} tickFormatter={(v) => format(Number(v))} width={78} axisLine={false} tickLine={false} />
+        <Tooltip {...TT} formatter={(v) => [format(v == null ? null : Number(v)), measure]} labelFormatter={(k, p) => `${k}${p?.[0] && !(p[0].payload as { complete: boolean }).complete ? " — partial period" : ""}`} />
         <Bar dataKey="value" radius={[3, 3, 0, 0]}>{data.map((d) => <Cell key={d.key} fill={d.complete ? COLORS.teal : COLORS.amber} />)}</Bar>
       </BarChart>
     </Frame>
+  );
+}
+
+/** Small inline legend for the teal/amber completeness encoding used by time charts. */
+export function PartialLegend() {
+  return (
+    <div className="flex flex-wrap gap-4 text-xs text-slate-muted">
+      <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-sm" style={{ background: COLORS.teal }} />Complete period</span>
+      <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-sm" style={{ background: COLORS.amber }} />Partial period (data ends 9 Dec 2011)</span>
+    </div>
   );
 }

@@ -113,3 +113,17 @@ def plot_rfm_hist(rfm, rec, name="rfm_distributions"):
         ax[1, j].hist(np.log1p(rfm[c]), bins=40, color="#c27a7a"); ax[1, j].set_title(f"log1p({c})")
     fig.tight_layout()
     return rec.figure(fig, name, "RFM distributions before and after log1p.")
+
+
+def k_profiles(rfm: pd.DataFrame, Z: np.ndarray, ks, n_init: int, seed: int):
+    """Original-scale cluster profiles for several k (same K-means settings as the sweep), ordered by
+    share of sales, plus the labels so partitions can be cross-tabulated. Used to explain the k choice."""
+    out, labels = {}, {}
+    for k in ks:
+        lab = labels[k] = KMeans(n_clusters=k, n_init=n_init, random_state=seed).fit_predict(Z)
+        g = rfm.assign(_l=lab).groupby("_l").agg(customers=("Recency", "size"), recency_median=("Recency", "median"), frequency_median=("Frequency", "median"),
+                                                 monetary_median=("Monetary", "median"), monetary_total=("Monetary", "sum"))
+        g["customer_share_pct"] = 100 * g.customers / g.customers.sum()
+        g["sales_share_pct"] = 100 * g.monetary_total / g.monetary_total.sum()
+        out[k] = g.sort_values("sales_share_pct", ascending=False).drop(columns="monetary_total").reset_index(drop=True)
+    return out, labels

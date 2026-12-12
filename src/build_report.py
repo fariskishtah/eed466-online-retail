@@ -17,6 +17,20 @@ R = json.loads((OUT / "metrics" / "all_results.json").read_text())
 MAN = json.loads((OUT / "run_manifest.json").read_text())
 
 
+def seg_k_note():
+    """Practical reason for k=3, from the k=2 and k=3 profiles (same K-means settings as the sweep)."""
+    from .clustering import k_profiles
+    from .customer_features import transform_rfm
+    rfm = pd.read_csv(ROOT / "data" / "processed" / "customer_segments.csv")
+    Z = transform_rfm(rfm)[0]
+    from .reporting import load_config
+    cfg = load_config()
+    prof, _ = k_profiles(rfm, Z, [2, 3], cfg["clustering"]["n_init"], cfg["seed"])
+    c2, c3 = prof[2].iloc[0], prof[3].iloc[0]
+    return (f"The practical reason for k = 3 is visible in the profiles: with k = 2 one group of {int(c2.customers):,} frequent customers holds {c2.sales_share_pct:.0f}% of sales, "
+            f"while k = 3 isolates {int(c3.customers):,} top-value customers (median {c3.frequency_median:.0f} invoices, {c3.sales_share_pct:.0f}% of sales) from a mid-value group, "
+            "so retention actions can differ between them. The lower silhouette is the cost of that extra split.")
+
 def T(name) -> pd.DataFrame:
     return pd.read_csv(OUT / "tables" / f"{name}.csv")
 
@@ -232,7 +246,8 @@ def content() -> Doc:
     d.table(fmt_df(dd_, 2), "Distances between four customers (labelled A–D) in raw and transformed spaces.", None, 7, key="dist")
     sw = T("kmeans_sweep")
     d.para(f"K-means (k = 2…8, n_init = {K['n_init']}, random_state = 42, silhouette on all customers). Selection rule fixed before profiling: among k ≥ 3 (a binary split is too coarse for segmentation) with every cluster at least 3% of customers, choose the highest silhouette. "
-           f"Result: k = {K['k']}. Honest note: k = 2 has the highest silhouette overall ({sw.loc[sw.k==2,'silhouette'].iloc[0]:.3f} versus {sw.loc[sw.k==K['k'],'silhouette'].iloc[0]:.3f}); it essentially separates active from inactive customers and is a reasonable alternative. "
+           f"Result: k = {K['k']}. Honest note: k = 2 has the highest silhouette overall ({sw.loc[sw.k==2,'silhouette'].iloc[0]:.3f} versus {sw.loc[sw.k==K['k'],'silhouette'].iloc[0]:.3f}); it separates frequent from infrequent customers and is a reasonable alternative. "
+           + seg_k_note() + " "
            "The elbow curve has no sharp elbow ([[F:kmeans_k_selection]]); inertia falls smoothly, so the silhouette and interpretability decide.")
     d.table(fmt_df(sw), "K-means diagnostics for k = 2…8.", None, 7.5, key="sweep")
     d.fig("kmeans_k_selection", "Elbow (inertia) and silhouette curves; the dashed line marks the selected k.", 5.8)
@@ -309,7 +324,7 @@ def content() -> Doc:
     d.para(f"Uncertainty on the test comparison (post-hoc, not used for selection; {SG['method']}). Model versus baseline: the C4.5-style tree improves accuracy by {100*SG['c45_minus_baseline']['accuracy_diff']:.1f} points (95% interval {100*SG['c45_minus_baseline']['accuracy_diff_ci95'][0]:.1f} to {100*SG['c45_minus_baseline']['accuracy_diff_ci95'][1]:.1f}; exact McNemar p = {SG['c45_minus_baseline']['p_value_exact_mcnemar']:.1e}) "
            f"and CN2 by {100*SG['cn2_minus_baseline']['accuracy_diff']:.1f} points ({100*SG['cn2_minus_baseline']['accuracy_diff_ci95'][0]:.1f} to {100*SG['cn2_minus_baseline']['accuracy_diff_ci95'][1]:.1f}; p = {SG['cn2_minus_baseline']['p_value_exact_mcnemar']:.1e}); both intervals exclude zero, so the gain over the baseline is not explained by test sampling variation alone. "
            f"C4.5-style versus CN2 is a different, much smaller difference: {100*SG['c45_minus_cn2']['accuracy_diff']:.1f} accuracy points ({100*SG['c45_minus_cn2']['accuracy_diff_ci95'][0]:.1f} to {100*SG['c45_minus_cn2']['accuracy_diff_ci95'][1]:.1f}; p = {SG['c45_minus_cn2']['p_value_exact_mcnemar']:.2f}) and {100*SG['c45_minus_cn2']['macro_f1_diff']:.1f} macro-F1 points. No statistically significant difference was detected between C4.5-style and CN2 on this held-out test set. A nonsignificant test does not establish that the two models are equivalent. "
-           "Caveats: the bootstrap resamples test customers only (models are not refitted, so training variability is not covered); the validation set was reused for tuning and pruning, so validation scores are optimistic; "
+           "Caveats: uncertainty from this fixed test set does not capture variation from retraining or from different historical cutoffs (the bootstrap resamples test customers only and the models are not refitted); the validation set was reused for tuning and pruning, so validation scores are optimistic; "
            "some C4.5-style leaves contain fewer than ten customers.")
 
     d.h(2, "7.2 Rule simplification")
@@ -394,14 +409,14 @@ def content() -> Doc:
         "Incomplete boundary month: December 2011 covers 9 days; it must not be compared with complete months.",
         "Fixed-cutoff classification: one cutoff and one held-out customer sample; test size of a few hundred customers gives wide uncertainty and no evidence about other periods; the validation set was reused for tuning.",
         "C4.5 and CN2 differ from the originals (validation reduced-error pruning, no C4.5rules, Laplace instead of entropy, discretised numerics, no '!=' selectors); k = 2 has a higher silhouette than the chosen k = 3.",
-        "Rule sets learned on small leaves are unstable; no confidence intervals or repeated-cutoff validation were computed."])
+        "Rule sets learned on small leaves are unstable; the bootstrap intervals cover test-sample variation only, and no retraining-based or repeated-cutoff validation was computed."])
     d.para("Conclusion. The project delivers a reproducible, tested pipeline in which each method is matched to an appropriate data representation, results are reconciled to explicit data views, leakage is controlled by construction and tests, "
            "and weaknesses are reported rather than hidden. Natural next steps would be repeated rolling cutoffs, pessimistic-error pruning or the original C4.5 release, and incorporating returns into a customer-level net value.")
 
+    # ---- acknowledgments + references (start a new page together, after the body)
+    d.pagebreak()
     d.h(1, "Acknowledgments")
     d.para("Nour El-Din is credited as a contributor to this project at the request of the project owner. This credit does not itemise specific tasks, and the full group roster is not recorded in this report.")
-    # ---- references
-    d.pagebreak()
     d.h(1, "References")
     refs = [
         "Chen, D. (2015). Online Retail [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5BW33",

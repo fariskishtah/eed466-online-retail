@@ -1,24 +1,25 @@
-# Vercel deployment (prepared, NOT deployed)
+# Vercel deployment
 
-Do not deploy until the project owner approves.
+**Live:** https://eed466-online-retail.vercel.app (public, no login).
 
-## Project settings
+## Project settings (Vercel project `eed466-online-retail`)
 | Setting | Value |
 |---|---|
+| Git repository | `fariskishtah/eed466-online-retail` (GitHub), production branch `main` |
 | Framework preset | Next.js |
 | Root Directory | `frontend` |
-| Install command | `npm ci` |
-| Build command | `npm run build` |
-| Output directory | default (`.next`) |
-| Node.js version | 20.x or newer (24.x fine) |
-| Environment variables | none required |
+| Install / build | `npm ci` / `npm run build` |
+| Node.js | 20.9 or newer (project uses 26.x) |
+| Environment variables | none |
 
-`frontend/vercel.json` already sets these and a 1-hour cache header on `/data/*`.
+`frontend/vercel.json` adds a 1-hour cache header on `/data/*`.
 
-## Steps (after approval)
-1. Run the refresh workflow (`frontend/README.md`) so `frontend/public/data` and `frontend/public/downloads` are current.
-2. Import the repository in Vercel, set **Root Directory = frontend**, keep the defaults above, deploy. (CLI alternative: `cd frontend && npx vercel` for a preview deployment.)
-3. Open the preview URL and check all seven pages, the OLAP filters, the rule tables and the download links.
+## Release workflow
+1. Run the pipeline in the order in the root README (analysis → documents → `python -m src.export_dashboard` → frontend tests/build).
+2. Commit everything, including `frontend/public/data` and `frontend/public/downloads`, and push to `main`. Vercel builds the pushed commit from `frontend/`.
+3. Check the live site: all seven pages, OLAP filters, rule tables, and the PDF/PPTX downloads (compare the downloaded PDF's SHA-256 with `frontend/public/data/methodology.json`).
+
+Because the Root Directory is `frontend`, a manual CLI deploy must be run from the repository root (`npx vercel --prod`), not from inside `frontend/`.
 
 ## What is published
-Only `frontend/` is deployed. `.venv`, `data/`, `outputs/`, notebooks and the Python sources are outside the root directory. `frontend/public` contains aggregate JSON (~1 MB total) and two documents: the technical report (labelled *draft* because its cover has a group-names placeholder) and the presentation. Replace the placeholder in `src/build_report.py`/`src/build_presentation.py`, rebuild and re-export to publish them as final.
+Only `frontend/` is built. `.venv`, `data/`, `outputs/`, notebooks and Python sources are outside the root directory. `frontend/public` contains aggregate JSON (about 1 MB, no customer or invoice identifiers; checked by `frontend/tests/data-contract.test.ts`) and the final report PDF and presentation, scanned for e-mail addresses, local paths and placeholders by the export step.

@@ -83,6 +83,15 @@ describe("k-selection is stated honestly", () => {
     expect(s.selection.selected_k_maximises_silhouette_overall).toBe(best.k === s.k_selected);
     expect(s.selection.honest_note).toMatch(/judgement/);
   });
+  it("publishes k=best and k=selected profiles that cover every customer", () => {
+    for (const k of [s.k_best_silhouette, s.k_selected]) {
+      const rows = s.k_comparison[String(k)];
+      expect(rows).toHaveLength(k);
+      expect(rows.reduce((a, r) => a + r.customers, 0)).toBe(s.definitions.customers);
+    }
+    const sil = Object.fromEntries(s.k_sweep.map((r) => [r.k, r.silhouette]));
+    expect(sil[2]).toBeGreaterThan(sil[3]);
+  });
   it("segment shares sum to 100%", () => {
     expect(s.profiles.reduce((a, p) => a + p.customer_share_pct, 0)).toBeCloseTo(100, 3);
     expect(s.profiles.reduce((a, p) => a + p.sales_share_pct, 0)).toBeCloseTo(100, 3);
@@ -111,8 +120,13 @@ describe("export reconciles", () => {
     for (const r of b.rules) {
       expect(r.support).toBeGreaterThanOrEqual(b.thresholds.min_support - 1e-6);
       expect(r.confidence).toBeGreaterThanOrEqual(b.thresholds.min_confidence - 1e-6);
-      expect(r.baskets).toBe(Math.round(r.support * b.stats.eligible_baskets));
-      expect(r.lift).toBeGreaterThan(0);
+      // exact counts (from the basket matrix) must reproduce the mined metrics
+      const N = b.stats.eligible_baskets;
+      expect(r.support).toBeCloseTo(r.baskets / N, 5);
+      expect(r.confidence).toBeCloseTo(r.baskets / r.n_antecedent, 5);
+      expect(r.lift).toBeCloseTo(r.baskets / r.n_antecedent / (r.n_consequent / N), 3);
+      expect(r.n_antecedent).toBeGreaterThanOrEqual(r.baskets);
+      expect(r.n_consequent).toBeGreaterThanOrEqual(r.baskets);
     }
   });
 });

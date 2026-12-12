@@ -1,26 +1,36 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy-950: #0b1f36;
-  --color-navy-900: #0f2742;
-  --color-navy-700: #2c4562;
-  --color-slate-muted: #4a5d73;
-  --color-line: #d9e1e8;
-  --color-canvas: #f5f7f9;
+  --color-navy-950: #0b1d33;
+  --color-navy-900: #10263f;
+  --color-navy-700: #2b4460;
+  --color-slate-muted: #4b5d70;
+  --color-line: #dfe5eb;
+  --color-line-strong: #c9d3dc;
+  --color-canvas: #f4f6f8;
   --color-card: #ffffff;
+  --color-teal-800: #0b5f59;
   --color-teal-700: #0f766e;
-  --color-teal-100: #d5eeeb;
-  --color-teal-50: #eaf6f4;
+  --color-teal-100: #d3ece8;
+  --color-teal-50: #ecf7f5;
+  --color-amber-800: #8a4206;
   --color-amber-700: #a84f08;
-  --color-amber-100: #fbe9cf;
-  --color-amber-50: #fef6e8;
+  --color-amber-100: #fbe7cc;
+  --color-amber-50: #fff7ec;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --shadow-card: 0 1px 2px rgba(16, 38, 63, 0.05), 0 1px 0 rgba(16, 38, 63, 0.03);
 }
 
-html { background: var(--color-canvas); color: var(--color-navy-900); }
-body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+html { background: var(--color-canvas); color: var(--color-navy-900); scroll-behavior: smooth; }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; font-size: 15px; line-height: 1.55; }
 :focus-visible { outline: 3px solid var(--color-teal-700); outline-offset: 2px; border-radius: 4px; }
-a, button, select, input { transition: background-color .15s, border-color .15s, color .15s; }
+a, button, select, input, summary { transition: background-color .15s, border-color .15s, color .15s; }
 .num { font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-.recharts-text { fill: #2c4562; }
+.prose-w { max-width: 72ch; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+.recharts-text { fill: #2b4460; }
+.recharts-cartesian-axis-tick-value { font-size: 12px; }
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary .chev { transition: transform .15s; display: inline-block; }
+details[open] > summary .chev { transform: rotate(90deg); }

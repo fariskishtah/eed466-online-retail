@@ -40,7 +40,7 @@ export interface OlapData {
   reconciliation: Record<string, boolean>;
   examples: Record<string, Row[]>;
   star_schema: { fact: { name: string; columns: string[]; rows: number }; dimensions: { name: string; columns: string[]; rows: number; hierarchy: string }[] };
-  scope: { all_products: string; single_product: string; unsupported: string; measures: Record<string, string> };
+  scope: { all_products: string; single_product: string; unsupported: string; measures: Record<string, string>; top_n_reason: string; top_n_share_pct: number };
 }
 
 export interface KSweepRow { k: number; inertia: number; silhouette: number; min_cluster_size: number; min_cluster_share: number; max_cluster_share: number }
@@ -51,6 +51,7 @@ export interface Profile {
 export interface Segments {
   definitions: { Recency: string; Frequency: string; Monetary: string; reference_date: string; scope: string; customers: number };
   k_sweep: KSweepRow[]; k_selected: number; k_best_silhouette: number;
+  k_comparison: Record<string, { customers: number; recency_median: number; frequency_median: number; monetary_median: number; customer_share_pct: number; sales_share_pct: number }[]>;
   selection: { rule: string; silhouette_k2: number; silhouette_selected: number; selected_k_maximises_silhouette_overall: boolean; honest_note: string };
   profiles: Profile[]; pca_variance: { component: string; explained_variance_ratio: number; cumulative: number }[];
   pca_loadings: Row[]; pca_sample: { columns: string[]; rows: [number, number, number][]; n_sample: number; n_total: number; method: string };
@@ -87,7 +88,7 @@ export interface Classification {
   safeguards: string[]; limitations: string[];
 }
 
-export interface BasketRule { a: { code: string; name: string }[]; c: { code: string; name: string }[]; support: number; confidence: number; lift: number; baskets: number; len: number }
+export interface BasketRule { a: { code: string; name: string }[]; c: { code: string; name: string }[]; support: number; confidence: number; lift: number; baskets: number; n_antecedent: number; n_consequent: number; len: number }
 export interface Basket {
   definition: Record<string, string | boolean>;
   stats: { eligible_baskets: number; invoices_in_positive_view: number; invoices_dropped_no_merchandise: number; distinct_products: number; single_item_baskets: number; repeated_lines_collapsed: number; basket_stats: { mean: number; median: number; max: number } };

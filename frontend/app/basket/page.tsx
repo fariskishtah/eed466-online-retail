@@ -11,9 +11,10 @@ export default function Page() {
   const b = readData<Basket>("basket.json");
   return (
     <>
-      <PageHeader title="Market basket analysis" lede="Which products appear together on the same invoice? Rules were mined once with FP-Growth; the table below filters those exported rules." />
+      <PageHeader eyebrow="Analyses · Association rules" title="Market basket analysis" lede="Which products appear together on the same invoice? Rules were mined once with FP-Growth on all eligible invoices; the explorer filters those saved rules." toc={[{ id: "rules", label: "Rule explorer" }, { id: "reading", label: "Strongest rules" }, { id: "definition", label: "Basket definition" }, { id: "sensitivity", label: "Threshold sensitivity" }]} />
+      <Section id="rules" title="Rule explorer" intro="Sort by any measure; search across both sides of a rule."><BasketExplorer /></Section>
       {b && (
-        <Section title="Basket definition and thresholds">
+        <Section id="definition" title="Basket definition and thresholds" intro="What counts as a basket and an item, and the thresholds used for mining.">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label="Baskets (denominator)" value={fmtInt(b.stats.eligible_baskets)} sub={`invoices with ≥1 merchandise line; ${fmtInt(b.stats.invoices_dropped_no_merchandise)} dropped`} />
             <Stat label="Distinct products" value={fmtInt(b.stats.distinct_products)} sub="StockCode" />
@@ -30,12 +31,14 @@ export default function Page() {
           </div>
         </Section>
       )}
-      <Section title="Rule explorer"><BasketExplorer /></Section>
+      
       {b && (
         <>
-          <Section title="Reading the strongest rules"><Card><ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed">{b.interpretations.map((i) => <li key={i.rule}><b>{i.rule}</b>: {i.text}</li>)}</ul></Card></Section>
-          <Section title="Caveats"><Callout tone="warn"><ul className="list-disc space-y-1 pl-5">{b.caveats.map((c) => <li key={c}>{c}</li>)}</ul></Callout></Section>
-          <Section title="Support threshold sensitivity" intro="How many itemsets and rules survive at stricter minimum supports.">
+          <Section id="reading" title="Reading the strongest rules">
+            <div className="grid gap-3 md:grid-cols-2">{b.interpretations.map((i) => <Card key={i.rule} title={<span className="font-mono text-[0.8rem]">{i.rule}</span>}><p className="text-sm leading-relaxed">{i.text}</p></Card>)}</div>
+            <div className="mt-4"><Callout tone="warn" title="Caveats"><ul className="list-disc space-y-1 pl-5">{b.caveats.map((c) => <li key={c}>{c}</li>)}</ul></Callout></div>
+          </Section>
+          <Section id="sensitivity" title="Support threshold sensitivity" intro="How many itemsets and rules survive at stricter minimum supports.">
             <DataTable dense caption="Threshold sensitivity" cols={[{ key: "s", label: "Minimum support", align: "right", render: (r) => fmtProp(Number(r.min_support), 1) }, { key: "i", label: "Frequent itemsets", align: "right", render: (r) => fmtInt(Number(r.frequent_itemsets)) }, { key: "r", label: "Rules (confidence ≥ 50%)", align: "right", render: (r) => fmtInt(Number(r["rules_conf_ge_0.5"])) }]} rows={b.threshold_counts} />
           </Section>
         </>

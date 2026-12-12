@@ -115,7 +115,11 @@ def build_olap(cfg):
                      "unsupported": "Multi-product selections: distinct invoices and AOV are not additive across products and invoice-level data is not published.",
                      "measures": {"sales_gbp": "sum of Quantity x UnitPrice (GBP), purchase lines only", "quantity": "sum of units",
                                   "invoices": "distinct InvoiceNo in the selection (additive across days and countries because every invoice belongs to exactly one day and country)",
-                                  "aov_gbp": "sales_gbp / distinct invoices of the same selection (not the average line amount)"}}}
+                                  "aov_gbp": "sales_gbp / distinct invoices of the same selection (not the average line amount)",
+                                  "product_aov_gbp": "for a single product: that product's sales / distinct invoices containing it (product value per invoice, not the whole-basket order value)"},
+                     "top_n_reason": f"Only the top {N_PRODUCTS} merchandise products by sales are exported at product level to keep the public file small (about 0.7 MB in total); together they account for {{share:.1f}}% of merchandise sales."}}
+    obj["scope"]["top_n_reason"] = obj["scope"]["top_n_reason"].format(share=100 * sum(p["sales_gbp"] for p in products) / totals["merch_sales_gbp"])
+    obj["scope"]["top_n_share_pct"] = 100 * sum(p["sales_gbp"] for p in products) / totals["merch_sales_gbp"]
     return obj, desc, purchases
 
 
@@ -133,14 +137,26 @@ def build_segments(cfg):
     k = R["kmeans"]["k"]
     s2 = float(sweep.loc[sweep.k == 2, "silhouette"].iloc[0]); sk = float(sweep.loc[sweep.k == k, "silhouette"].iloc[0])
     best = int(sweep.loc[sweep.silhouette.idxmax(), "k"])
+    from .clustering import k_profiles
+    prof, labs = k_profiles(rfm, Z, sorted({best, k}), R["kmeans"]["n_init"], R["kmeans"]["random_state"])
+    comparison = {str(kk): clean(v.to_dict("records")) for kk, v in prof.items()}
+    c2, ck = comparison[str(best)], comparison[str(k)]
+    ct = pd.crosstab(labs[best], labs[k])
+    top_k = int(rfm.assign(_l=labs[k]).groupby("_l").Monetary.sum().idxmax())
+    top_inside = int(ct[top_k].max()); top_size = int(ct[top_k].sum())
     return {
+        "k_comparison": comparison,
         "definitions": {"Recency": "days from the customer's last purchase date to the reference date",
                         "Frequency": "number of DISTINCT invoices (not invoice lines)", "Monetary": "sum of positive LineAmount (GBP)",
                         "reference_date": R["rfm"]["reference_date"], "scope": R["rfm"]["scope"], "customers": R["rfm"]["customers"]},
         "k_sweep": table("kmeans_sweep"), "k_selected": k, "k_best_silhouette": best,
         "selection": {"rule": "Among k >= 3 with every cluster at least 3% of customers, choose the highest silhouette (rule fixed before profiling).",
                       "silhouette_k2": s2, "silhouette_selected": sk, "selected_k_maximises_silhouette_overall": bool(best == k),
-                      "honest_note": f"k={best} has the highest silhouette of all candidates ({s2:.3f} vs {sk:.3f} for k={k}). k={k} was chosen for business usefulness: it separates a small high-value group, an active mid-value group and a lapsed group, whereas k=2 only splits active from inactive customers. It is a judgement, not a silhouette optimum."},
+                      "honest_note": (f"k={best} has the highest silhouette of all tested k ({s2:.3f} vs {sk:.3f} for k={k}). k={k} was chosen for practical use, not for silhouette: "
+                                        f"k={best} only separates {c2[0]['customers']:,} frequent, higher-spending customers ({c2[0]['sales_share_pct']:.0f}% of sales) from {c2[1]['customers']:,} infrequent ones. "
+                                        f"k={k} isolates {ck[0]['customers']:,} top-value customers ({ck[0]['sales_share_pct']:.0f}% of sales, median {ck[0]['frequency_median']:.0f} invoices; {top_inside:,} of {top_size:,} come from the k={best} frequent group) "
+                                        f"from a mid-value group and a lapsed group, which supports different retention actions. "
+                                        f"The silhouette of k={k} ({sk:.3f}) is also close to k=4 ({float(sweep.loc[sweep.k == 4, 'silhouette'].iloc[0]):.3f}). This is a judgement, stated before profiling as the rule below, not a silhouette optimum.")},
         "profiles": table("cluster_profile"), "pca_variance": table("pca_explained_variance"), "pca_loadings": table("pca_loadings"),
         "pca_sample": {"columns": ["pc1", "pc2", "cluster"], "rows": pts, "n_sample": PCA_SAMPLE, "n_total": int(len(rfm)),
                        "method": f"random sample (seed {cfg['seed']}) of {PCA_SAMPLE} of {len(rfm)} customers, shuffled; coordinates only, no identifiers or RFM values"},
@@ -217,21 +233,27 @@ def build_classification(cfg):
                        "Stratified 60/20/20 split by customer; zero overlap verified", "Medians and bin edges learned on training data only", "Validation used for tuning, pruning, simplification and variant choice; test used once after locking",
                        "Oversampling touches the training split only"],
         "limitations": ["Held-out-customer evaluation at one fixed historical cutoff; not evidence for other periods or deployment", f"Test set has {C['test_n']} customers; intervals are wide",
-                        "Validation reused for tuning/pruning, so validation scores are optimistic", "Bootstrap resamples test customers only; models are not refitted", "Some tree leaves contain fewer than ten customers"],
+                        "Validation reused for tuning/pruning, so validation scores are optimistic", "Uncertainty from the fixed test set does not capture variation from retraining or from different historical cutoffs (bootstrap resamples test customers only; models are not refitted)", "Some tree leaves contain fewer than ten customers"],
     }
 
 
-def build_basket(cfg, desc):
+def build_basket(cfg, desc, purchases):
+    from .association import build_baskets, direct_counts
     R = J("all_results"); AS = R["association"]
     d = dict(zip(desc.StockCode, desc.Description))
-    rules = pd.read_csv(OUT / "tables" / "association_all_rules.csv")
-    N = AS["eligible_baskets"]
+    rules = pd.read_csv(OUT / "tables" / "association_all_rules.csv", dtype={"antecedents": str, "consequents": str})
+    M, _inv, items, _bstats = build_baskets(purchases)
+    N = int(M.shape[0]); assert N == AS["eligible_baskets"]
+    idx = {str(c): i for i, c in enumerate(items)}
     out = []
     for r in rules.itertuples():
         A, Cc = r.antecedents.split("|"), r.consequents.split("|")
+        n_ac, n_a, n_c = direct_counts(M, idx, A + Cc), direct_counts(M, idx, A), direct_counts(M, idx, Cc)
+        # exact counts must reproduce the mined metrics
+        assert abs(n_ac / N - r.support) < 1e-9 and abs(n_ac / n_a - r.confidence) < 1e-9 and abs((n_ac / n_a) / (n_c / N) - r.lift) < 1e-6
         out.append({"a": [{"code": c, "name": d.get(c, "")} for c in A], "c": [{"code": c, "name": d.get(c, "")} for c in Cc],
                     "support": round(float(r.support), 6), "confidence": round(float(r.confidence), 6), "lift": round(float(r.lift), 4),
-                    "baskets": int(round(float(r.support) * N)), "len": len(A) + len(Cc)})
+                    "baskets": n_ac, "n_antecedent": n_a, "n_consequent": n_c, "len": len(A) + len(Cc)})
     out.sort(key=lambda x: -x["lift"])
     top = table("association_top_rules")
     verified = table("association_manual_verification")
@@ -339,7 +361,7 @@ def main():
     write("olap.json", olap_obj)
     write("segments.json", build_segments(cfg))
     clf = build_classification(cfg); write("classification.json", clf)
-    write("basket.json", build_basket(cfg, desc))
+    write("basket.json", build_basket(cfg, desc, purchases))
     A, F, V = R["audit"], R["olap_findings"], R["views"]
     cl_p = pd.read_csv(OUT / "tables" / "cluster_profile.csv")
     cov = pd.DataFrame(olap_obj["month_coverage"]); monthly = pd.DataFrame(table("finding_monthly"))
@@ -392,7 +414,7 @@ def main():
                 "pipeline_checks_passed": MAN["verification"]["all_passed"], "pytest": MAN["verification"]["pytest"], "versions": {k: v for k, v in MAN["versions"].items() if k != "platform"},
                 "seed": cfg["seed"], "export_files": sorted(["basket.json", "classification.json", "meta.json", "methodology.json", "olap.json", "overview.json", "quality.json", "segments.json"])}
     write("methodology.json", {"requirements": [dict(zip(["component", "work", "code", "page"], r)) for r in REQUIREMENTS], "references": [dict(zip(["topic", "citation", "url"], r)) for r in REFERENCES],
-                               "commands": ["python3.11 -m venv .venv && source .venv/bin/activate", "pip install -r requirements.txt", "python run_project.py --tests", "python -m src.build_report && python -m src.build_presentation && python -m src.build_docs", "python -m src.export_dashboard",
+                               "commands": ["python3.11 -m venv .venv && source .venv/bin/activate", "pip install -r requirements-lock.txt", "python run_project.py --tests", "python -m src.build_report && python -m src.build_presentation && python -m src.build_docs", "python -m src.export_dashboard",
                                             "cd frontend && npm ci && npm run build"],
                                "provenance": {"dataset": "UCI Machine Learning Repository, Online Retail (ID 352), Chen (2015). DOI 10.24432/C5BW33. Original file used unchanged; not redistributed on this site.", "retail_context": "UK-based non-store online retailer; many wholesale customers.", "licence_note": "Cite the UCI dataset when reusing results."},
                                "libraries": [{"name": k, "version": v, "role": role} for k, v, role in [("pandas", MAN["versions"]["pandas"], "data handling and aggregation"), ("scikit-learn", MAN["versions"]["scikit-learn"], "K-means, StandardScaler, PCA, silhouette, stratified splits"),

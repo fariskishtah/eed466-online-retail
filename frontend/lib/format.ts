@@ -45,7 +45,7 @@ export function fmtDate(iso: string | null | undefined): string {
 }
 export function fmtMonth(m: string): string {
   const [y, mo] = m.split("-").map(Number);
-  return new Date(Date.UTC(y, mo - 1, 1)).toLocaleDateString("en-GB", { month: "short", year: "2-digit", timeZone: "UTC" });
+  return new Date(Date.UTC(y, mo - 1, 1)).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
 }
 export function fmtBytes(n: number | null | undefined): string {
   if (!isNum(n)) return MISSING;
