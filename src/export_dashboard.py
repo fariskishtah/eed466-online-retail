@@ -188,8 +188,8 @@ def build_classification(cfg):
     models = []
     for r in cmp_.to_dict("records"):
         v = str(r["variant"])
-        kind = ("baseline" if r["model"] == "Majority baseline" else "simplified" if "simplified" in v else "sensitivity" if "sensitivity" in v else "selected")
-        v_clean = {"original": "original training data", "oversampled": "training-only random oversampling"}.get(v.split("  ")[0], v.split("  ")[0])
+        kind = ("baseline" if r["model"] == "Majority baseline" else "simplified" if "simplified" in v else "selected")
+        v_clean = {"original": "original training data"}.get(v.split("  ")[0], v.split("  ")[0])
         models.append({"model": r["model"], "variant": v_clean, "kind": kind, "split": r["split"], **{k: (None if pd.isna(r[k]) else r[k]) for k in
                        ["n", "accuracy", "macro_f1", "balanced_accuracy", "precision_pos", "recall_pos", "f1_pos", "tn", "fp", "fn", "tp", "n_rules", "total_conditions", "mean_rule_length"] if k in r}})
     info = C["dataset_info"]; cb = C["class_balance"]
@@ -211,8 +211,8 @@ def build_classification(cfg):
                    "not_eligible_new_customers": info["customers_active_in_outcome_not_eligible"],
                    "features": ["recency_days", "frequency_invoices", "monetary_gbp", "avg_order_value_gbp", "tenure_days", "n_distinct_products", "invoices_last_90d", "is_uk"],
                    "never_used": ["CustomerID", "future purchase counts or spending", "full-period features", "full-period cluster labels"]},
-        "class_balance": cb, "splits": splits, "imbalance": C["imbalance"], "oversampling": C["oversampling"], "variant_selection": C["variant_selection"],
-        "models": models, "significance": C["significance"],
+        "class_balance": cb, "splits": splits, "imbalance": C["imbalance"],
+        "models": models,
         "selected_params": sp,
         "c45": {"label": "C4.5-style (custom implementation, not sklearn CART, not original C4.5)", "tree": (OUT / "rules" / "c45_tree.txt").read_text(),
                 "leaves": C["c45_tree"]["leaves"], "depth": C["c45_tree"]["depth"], "root": C["root_split_example"],
@@ -230,10 +230,9 @@ def build_classification(cfg):
                            "log": clean(simp.astype(object).where(simp.notna(), None).to_dict("records")), "summary": C["simplified_summary"]},
         "bin_edges": C["bin_edges"],
         "safeguards": ["Features use only purchases before 2011-09-01 00:00", "Label uses only the 60-day outcome window; boundaries unit-tested (23:59 vs 00:00)", "CustomerID is never a predictor",
-                       "Stratified 60/20/20 split by customer; zero overlap verified", "Medians and bin edges learned on training data only", "Validation used for tuning, pruning, simplification and variant choice; test used once after locking",
-                       "Oversampling touches the training split only"],
+                       "Stratified 60/20/20 split by customer; zero overlap verified", "Medians and bin edges learned on training data only", "Validation used for tuning, pruning and simplification; test used once after locking"],
         "limitations": ["Held-out-customer evaluation at one fixed historical cutoff; not evidence for other periods or deployment", f"Test set has {C['test_n']} customers; intervals are wide",
-                        "Validation reused for tuning/pruning, so validation scores are optimistic", "Uncertainty from the fixed test set does not capture variation from retraining or from different historical cutoffs (bootstrap resamples test customers only; models are not refitted)", "Some tree leaves contain fewer than ten customers"],
+                        "Validation reused for tuning/pruning, so validation scores are optimistic", "Some tree leaves contain fewer than ten customers"],
     }
 
 
@@ -280,7 +279,7 @@ REQUIREMENTS = [
     ("OLAP cube (20%)", "Star schema; Time x Country x Product; slice, dice, roll-up, drill-down; findings", "src/olap.py", "OLAP Explorer"),
     ("Similarity and clustering (15%)", "RFM, Euclidean and Manhattan distances, K-means k=2..8, PCA extension", "src/customer_features.py, src/clustering.py", "Customer Segments"),
     ("C4.5 + CN2 + rule optimisation (30%)", "Leakage-safe 60-day target, C4.5-style tree, Orange CN2, evaluation, rule simplification", "src/classification_dataset.py, src/c45.py, src/cn2_model.py, src/experiment.py, src/rule_simplification.py", "Classification"),
-    ("Association analysis + imbalance (10%)", "Invoice baskets, FP-Growth, support/confidence/lift; imbalance criterion and sensitivity check", "src/association.py, src/experiment.py", "Market Basket / Classification"),
+    ("Association analysis + imbalance (10%)", "Invoice baskets, FP-Growth, support/confidence/lift; imbalance criterion", "src/association.py, src/experiment.py", "Market Basket / Classification"),
     ("Integration, report, presentation (10%)", "Technical report, presentation, notebook, dashboard", "report/, presentation/, notebooks/, frontend/", "Methodology"),
 ]
 REFERENCES = [
@@ -367,7 +366,8 @@ def main():
     cov = pd.DataFrame(olap_obj["month_coverage"]); monthly = pd.DataFrame(table("finding_monthly"))
     country = table("finding_by_country")
     top = cl_p.loc[cl_p.sales_share_pct.idxmax()]
-    CB = clf["class_balance"]; SG = clf["significance"]
+    CB = clf["class_balance"]
+    acc = {(m["model"], m["kind"]): m["accuracy"] for m in clf["models"] if m["split"] == "test"}
     kpis = [
         {"id": "sales", "label": "Positive purchase sales", "value": F["total_positive_sales_gbp"], "unit": "gbp", "definition": "Sum of Quantity x UnitPrice over view B (not cancelled, Quantity>0, UnitPrice>0). Not profit; includes postage/fee lines."},
         {"id": "invoices", "label": "Purchase invoices", "value": F["total_invoices"], "unit": "count", "definition": "Distinct InvoiceNo in view B."},
@@ -381,7 +381,7 @@ def main():
         {"title": "Autumn peak", "text": f"Among complete months, {pd.Timestamp(F['peak_complete_month']+'-01').strftime('%B %Y')} is the peak ({F['peak_over_median_ratio']:.2f}x the complete-month median); September-November 2011 contribute {F['sep_to_nov_2011_share_of_complete_months_pct']:.0f}% of complete-month sales. December 2011 covers only 9 of 31 days."},
         {"title": "Large export orders", "text": f"Non-UK invoices average £{F['non_uk_aov_gbp_pooled']:,.0f} versus £{F['uk_aov_gbp']:,.0f} in the UK; the Netherlands leads among countries with at least 30 invoices (£{F['top_non_uk_aov_gbp']:,.0f})."},
         {"title": "Concentrated customer value", "text": f"The '{top.segment_label}' segment is {top.customer_share_pct:.1f}% of customers but {top.sales_share_pct:.1f}% of identified-customer sales."},
-        {"title": "Repeat purchase is predictable above baseline", "text": f"On held-out customers both rule models beat the majority baseline (test accuracy: baseline {SG['baseline']['accuracy']*100:.1f}%, C4.5-style {SG['c45']['accuracy']*100:.1f}%, CN2 {SG['cn2']['accuracy']*100:.1f}%); no statistically significant difference was detected between C4.5-style and CN2 on the held-out test set (McNemar p = {SG['c45_minus_cn2']['p_value_exact_mcnemar']:.2f})."},
+        {"title": "Repeat purchase is predictable above baseline", "text": f"On held-out customers both rule models beat the majority baseline (test accuracy: baseline {acc[('Majority baseline', 'baseline')]*100:.1f}%, C4.5-style {acc[('C4.5-style', 'selected')]*100:.1f}%, CN2 {acc[('CN2 (Orange)', 'selected')]*100:.1f}%)."},
         {"title": "Products come in families", "text": "Association rules are dominated by colour/design variants of the same product family, useful for bundling but not causal."},
     ]
     write("overview.json", {"kpis": kpis, "monthly": [{"month": r["Month"], "sales_gbp": r["sales_gbp"], "invoices": r["invoices"], "aov_gbp": r["aov_gbp"], "complete": r["complete_month"],

@@ -317,10 +317,6 @@ def verify(ctx) -> dict:
     ch["both_classifiers_scored_on_identical_test_customers"] = bool(same and set(te.CustomerID) == set(clf["_objects"]["splits"][2].CustomerID))
     t = cmp_[(cmp_.split == "test")]
     ch["confusion_totals_equal_test_size"] = bool(((t.tn + t.fp + t.fn + t.tp) == len(te)).all())
-    o = clf["oversampling"]
-    ch["oversampling_only_changes_train"] = bool(o["validation_counts_unchanged"] == np.bincount(va.repeat_60d).tolist()
-                                                 and o["test_counts_unchanged"] == np.bincount(te.repeat_60d).tolist()
-                                                 and sum(o["train_original_counts"]) == len(tr))
     ch["association_metrics_match_direct_counts"] = bool(res["association"]["manual_check_all_match"])
     refs = [i for i in ctx["rec"].items]
     ch["all_registered_outputs_exist"] = all((ROOT / i["path"]).exists() for i in refs)
@@ -334,7 +330,7 @@ def write_manifest(ctx, checks, tests=None):
         "run_timestamp_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "runtime_seconds": round(time.time() - ctx["t0"], 1),
         "data_sha256": res["source"]["sha256"], "data_source": res["source"]["source_url"], "data_doi": res["source"]["doi"],
-        "versions": versions(), "config": cfg, "seeds": {"global": cfg["seed"], "kmeans": cfg["seed"], "split": cfg["seed"], "sampling": cfg["seed"], "oversampling": cfg["seed"], "pca": cfg["seed"]},
+        "versions": versions(), "config": cfg, "seeds": {"global": cfg["seed"], "kmeans": cfg["seed"], "split": cfg["seed"], "sampling": cfg["seed"], "pca": cfg["seed"]},
         "shapes": {"raw": [res["views"]["raw"], 8], **{k: v for k, v in res["views"].items() if k != "raw"},
                    "rfm_customers": res["rfm"]["customers"], "eligible_classification_customers": res["classification"]["dataset_info"]["eligible_customers"],
                    "association_baskets_x_products": [res["association"]["eligible_baskets"], res["association"]["distinct_products"]]},

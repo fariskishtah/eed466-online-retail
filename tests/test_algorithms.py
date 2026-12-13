@@ -1,7 +1,7 @@
 import numpy as np, pandas as pd, pytest
 from src.c45 import entropy, information_gain, split_information, gain_ratio, C45Tree, tree_to_decision_list
 from src.evaluation import Cond, Rule, DecisionList, metrics, confusion
-from src.classification_dataset import TrainPreprocessor, random_oversample
+from src.classification_dataset import TrainPreprocessor
 from src.cn2_model import CN2Model
 
 
@@ -91,14 +91,6 @@ def test_cn2_sequential_covering_matches_orange_and_removes_covered_rows():
         remaining = np.bincount(y[first == k], minlength=2)            # = rows not covered by earlier rules, covered by rule k
         assert np.allclose(r.meta["orange_curr_class_dist"], remaining)
     assert metrics(y, dl.predict(X))["accuracy"] > 0.9
-
-
-def test_oversampling_duplicates_only_minority_and_is_reproducible():
-    X = pd.DataFrame({"x": range(10)}); y = np.array([0] * 8 + [1] * 2)
-    X2, y2, idx = random_oversample(X, y, 42)
-    assert np.bincount(y2).tolist() == [8, 8] and (idx[:10] == np.arange(10)).all()
-    assert set(idx[10:]) <= {8, 9}
-    assert (random_oversample(X, y, 42)[2] == idx).all()
 
 
 def test_metrics_confusion_order():

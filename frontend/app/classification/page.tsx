@@ -2,7 +2,7 @@ import { readData } from "@/lib/data";
 import type { Classification, ModelRow } from "@/lib/types";
 import { Badge, Callout, Card, DataTable, Def, PageHeader, Section, Stat, Unavailable } from "@/components/ui";
 import RuleTable from "@/components/RuleTable";
-import { fmtInt, fmtMetric, fmtP, fmtPoints, fmtProp } from "@/lib/format";
+import { fmtInt, fmtMetric, fmtPoints, fmtProp } from "@/lib/format";
 
 export const metadata = { title: "Classification" };
 
@@ -29,7 +29,7 @@ function Confusion({ m, title }: { m: ModelRow; title: string }) {
 export default function Page() {
   const c = readData<Classification>("classification.json");
   if (!c) return <><PageHeader title="Classification" lede="Repeat-purchase models." /><Unavailable what="Classification results" /></>;
-  const t = c.target, cb = c.class_balance, sg = c.significance;
+  const t = c.target, cb = c.class_balance;
   const test = (kind: ModelRow["kind"], model?: string) => c.models.filter((m) => m.split === "test" && m.kind === kind && (!model || m.model === model));
   const base = test("baseline")[0], c45 = test("selected", "C4.5-style")[0], cn2 = test("selected", "CN2 (Orange)")[0];
   const group = (kind: ModelRow["kind"], title: string, note: string) => (
@@ -48,22 +48,15 @@ export default function Page() {
         toc={[{ id: "results", label: "Test results" }, { id: "target", label: "Target and leakage" }, { id: "classes", label: "Classes and splits" }, { id: "variants", label: "All variants" }, { id: "rules", label: "Rules" }, { id: "algorithms", label: "Algorithms" }]}
         lede="Can rule models predict which existing customers buy again in the following 60 days? The target, split sizes, metrics, confusion matrices and every learned rule are shown below. There is no live prediction: models were trained offline on historical data." />
 
-      <Section id="results" title="Test-set results" intro={`Held-out test customers (n = ${fmtInt(sg.n_test)}). Models: ${c.c45.label}; ${c.cn2.label}.`}>
+      <Section id="results" title="Test-set results" intro={`Held-out test customers (n = ${fmtInt(base.n)}). Models: ${c.c45.label}; ${c.cn2.label}.`}>
         <div className="grid gap-4 sm:grid-cols-3">
           <Stat label="Majority baseline · test accuracy" value={fmtProp(base.accuracy)} context={`macro-F1 ${fmtMetric(base.macro_f1)}`} sub="Always predicts class 0 (no purchase)" />
-          <Stat tone="teal" label="C4.5-style · test accuracy" value={fmtProp(c45.accuracy)} context={`macro-F1 ${fmtMetric(c45.macro_f1)}`} sub={`${fmtPoints(sg.c45_minus_baseline.accuracy_diff)} vs baseline (95% CI ${fmtPoints(sg.c45_minus_baseline.accuracy_diff_ci95[0])} to ${fmtPoints(sg.c45_minus_baseline.accuracy_diff_ci95[1])})`} />
-          <Stat tone="teal" label="Orange CN2 · test accuracy" value={fmtProp(cn2.accuracy)} context={`macro-F1 ${fmtMetric(cn2.macro_f1)}`} sub={`${fmtPoints(sg.cn2_minus_baseline.accuracy_diff)} vs baseline (95% CI ${fmtPoints(sg.cn2_minus_baseline.accuracy_diff_ci95[0])} to ${fmtPoints(sg.cn2_minus_baseline.accuracy_diff_ci95[1])})`} />
+          <Stat tone="teal" label="C4.5-style · test accuracy" value={fmtProp(c45.accuracy)} context={`macro-F1 ${fmtMetric(c45.macro_f1)}`} sub={`${fmtPoints(c45.accuracy - base.accuracy)} vs baseline`} />
+          <Stat tone="teal" label="Orange CN2 · test accuracy" value={fmtProp(cn2.accuracy)} context={`macro-F1 ${fmtMetric(cn2.macro_f1)}`} sub={`${fmtPoints(cn2.accuracy - base.accuracy)} vs baseline`} />
         </div>
         <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <Confusion m={base} title="Majority baseline" /><Confusion m={c45} title="C4.5-style" /><Confusion m={cn2} title="Orange CN2" />
         </div>
-        <div className="mt-4"><Card title="How much is this difference worth?" note={`Post-hoc, not used for model selection. ${sg.method}. Uncertainty from this fixed test set does not capture variation from retraining or from different historical cutoffs: the bootstrap resamples test customers only and the models are not refitted.`}>
-          <DataTable dense caption="Paired differences on the test set" cols={[
-            { key: "c", label: "Comparison", render: (r) => r.label }, { key: "a", label: "Accuracy difference (95% interval)", align: "right", render: (r) => `${fmtPoints(r.d.accuracy_diff)} (${fmtPoints(r.d.accuracy_diff_ci95[0])} to ${fmtPoints(r.d.accuracy_diff_ci95[1])})` },
-            { key: "f", label: "Macro-F1 difference", align: "right", render: (r) => fmtPoints(r.d.macro_f1_diff) }, { key: "p", label: "McNemar p", align: "right", render: (r) => fmtP(r.d.p_value_exact_mcnemar) }]}
-            rows={[{ label: "C4.5-style vs majority baseline", d: sg.c45_minus_baseline }, { label: "CN2 vs majority baseline", d: sg.cn2_minus_baseline }, { label: "C4.5-style vs CN2", d: sg.c45_minus_cn2 }]} />
-          <p className="mt-3 text-sm leading-relaxed">Both models beat the baseline by a margin whose interval excludes zero. The C4.5-style versus CN2 gap is much smaller and its interval includes zero. No statistically significant difference was detected between C4.5-style and CN2 on this held-out test set; this does not show that the two are equivalent.</p>
-        </Card></div>
       </Section>
 
       <Section id="target" title="Target definition and leakage safeguards">
@@ -90,17 +83,16 @@ export default function Page() {
             { key: "0", label: "Class 0 · No purchase", align: "right", render: (r) => `${fmtInt(r.class0_no_purchase)} (${fmtProp(r.class0_pct / 100)})` },
             { key: "1", label: "Class 1 · Purchase", align: "right", render: (r) => `${fmtInt(r.class1_purchase)} (${fmtProp(r.class1_pct / 100)})` }]} rows={c.splits} />
           <Card title="Imbalance check">
-            <p className="text-sm leading-relaxed">Criterion fixed beforehand: imbalance is meaningful when the minority class is below 35%. The minority (class 1) is {fmtProp(c.imbalance.minority_share)}, ratio {c.imbalance.majority_to_minority_ratio.toFixed(2)}:1, so <b>no imbalance treatment was applied</b>. Training-only oversampling ({fmtInt(c.oversampling.train_original_counts[1])} → {fmtInt(c.oversampling.train_oversampled_counts[1])} class-1 customers) was run only as a sensitivity check and was not selected.</p>
+            <p className="text-sm leading-relaxed">Criterion fixed beforehand: imbalance is meaningful when the minority class is below 35%. The minority (class 1) is {fmtProp(c.imbalance.minority_share)}, ratio {c.imbalance.majority_to_minority_ratio.toFixed(2)}:1, so <b>no imbalance treatment was applied</b>.</p>
           </Card>
         </div>
         <p className="mt-2 text-xs text-slate-muted">Stratified 60/20/20 split by customer, seed 42. The test set is used once, after all choices are locked.</p>
       </Section>
 
-      <Section id="variants" title="All variants, kept separate" intro="Original models are the primary result. Simplified rules and the oversampling sensitivity check are reported separately and are not mixed into the headline numbers.">
+      <Section id="variants" title="All variants, kept separate" intro="Original models are the primary result. Simplified rules are reported separately and are not mixed into the headline numbers.">
         <div className="space-y-4">
           {group("selected", "Original selected models", "Trained on the original training data with settings tuned on validation.")}
           {group("simplified", "After rule simplification", "Conditions removed when validation macro-F1 changed by at most 0.005. Rule order unchanged.")}
-          {group("sensitivity", "Sensitivity: training-only oversampling", "Not selected: imbalance was not meaningful and validation macro-F1 did not improve by more than 0.01.")}
         </div>
       </Section>
 

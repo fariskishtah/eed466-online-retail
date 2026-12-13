@@ -83,15 +83,3 @@ class TrainPreprocessor:
     def bins(self, X: pd.DataFrame) -> pd.DataFrame:
         return pd.DataFrame({f: assign_bins(X[f], self.edges_[f]).to_numpy() for f in self.features}, index=X.index)
 
-
-def random_oversample(X: pd.DataFrame, y: np.ndarray, seed: int):
-    """Duplicate minority rows (with replacement) until classes are balanced. TRAINING DATA ONLY."""
-    rng = np.random.default_rng(seed)
-    y = np.asarray(y)
-    counts = np.bincount(y, minlength=2)
-    minority = int(counts.argmin())
-    need = int(counts.max() - counts.min())
-    pool = np.flatnonzero(y == minority)
-    extra = rng.choice(pool, size=need, replace=True)
-    idx = np.concatenate([np.arange(len(y)), extra])
-    return X.iloc[idx].reset_index(drop=True), y[idx], idx

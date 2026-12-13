@@ -1,12 +1,12 @@
 {
-  "run_timestamp_utc": "2026-12-12T12:21:29+00:00",
-  "runtime_seconds": 25.4,
+  "run_timestamp_utc": "2026-12-13T16:12:50+00:00",
+  "runtime_seconds": 40.7,
   "data_sha256": "43465a06f2ccf7c8b5bd2892bc7defb52f97487934fe93b16ae4c3936424676d",
   "data_source": "https://archive.ics.uci.edu/static/public/352/online+retail.zip",
   "data_doi": "https://doi.org/10.24432/C5BW33",
   "versions": {
     "python": "3.11.15",
-    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
     "pandas": "3.1.2",
     "numpy": "2.4.6",
     "scipy": "1.17.1",
@@ -133,14 +133,21 @@
       "max_len": 3,
       "top_rules": 10,
       "min_lift_for_showcase": 1.5
-    }
+    },
+    "group_members": [
+      "Faris Kishtah",
+      "Nour El-Din",
+      "Abdelrahman Fawzy",
+      "Abdelrahman Kamel",
+      "Abraam Albert",
+      "Mohamed Ashraf"
+    ]
   },
   "seeds": {
     "global": 42,
     "kmeans": 42,
     "split": 42,
     "sampling": 42,
-    "oversampling": 42,
     "pca": 42
   },
   "shapes": {
@@ -167,17 +174,6 @@
       },
       "cn2_original": {
         "min_cover": 20,
-        "max_rule_length": 2,
-        "beam_width": 5,
-        "quality": "laplace",
-        "alpha": 0.05
-      },
-      "c45_oversampled": {
-        "min_leaf": 5,
-        "max_depth": 8
-      },
-      "cn2_oversampled": {
-        "min_cover": 10,
         "max_rule_length": 2,
         "beam_width": 5,
         "quality": "laplace",
@@ -211,14 +207,13 @@
       "preprocessing_fitted_on_train_only": true,
       "both_classifiers_scored_on_identical_test_customers": true,
       "confusion_totals_equal_test_size": true,
-      "oversampling_only_changes_train": true,
       "association_metrics_match_direct_counts": true,
       "all_registered_outputs_exist": true
     },
     "all_passed": true,
     "pytest": {
       "returncode": 0,
-      "summary": "31 passed in 11.52s"
+      "summary": "30 passed in 17.95s"
     }
   },
   "outputs": [

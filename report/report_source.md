@@ -104,7 +104,7 @@ LineAmount = Quantity × UnitPrice in GBP. Positive purchase sales (view B) tota
 
 ### 2.4 Software and parameters
 
-Python 3.11.15; pandas 3.1.2 (data handling), NumPy 2.4.6, SciPy 1.17.1, scikit-learn 1.9.1 (K-means, StandardScaler, PCA, silhouette, stratified splits), Orange3 3.41.0 (CN2), mlxtend 0.25.0 (FP-Growth, association rules), Matplotlib 3.11.2 (figures), openpyxl 3.1.5 (Excel reading), python-docx/python-pptx (documents). The C4.5-style tree is our own implementation (Section 6). Seed 42 is used for sampling, splitting, oversampling, K-means and PCA.
+Python 3.11.15; pandas 3.1.2 (data handling), NumPy 2.4.6, SciPy 1.17.1, scikit-learn 1.9.1 (K-means, StandardScaler, PCA, silhouette, stratified splits), Orange3 3.41.0 (CN2), mlxtend 0.25.0 (FP-Growth, association rules), Matplotlib 3.11.2 (figures), openpyxl 3.1.5 (Excel reading), python-docx/python-pptx (documents). The C4.5-style tree is our own implementation (Section 6). Seed 42 is used for sampling, splitting, K-means and PCA.
 
 ## 3. Preprocessing
 
@@ -329,7 +329,7 @@ Features use observation-window rows only: recency_days at the cutoff, frequency
 
 ### 6.2 Evaluation strategy
 
-Eligible customers are split with a stratified 60/20/20 train/validation/test split (seed 42, zero customer overlap verified). Imputation medians and CN2 bin edges are learned on training data only; trees do not need scaling and no clipping was applied. Validation data are used for hyper-parameter tuning, tree pruning, rule simplification and variant selection; test labels are used only once the variants are locked. A majority-class baseline is reported. Scope: this is held-out-customer evaluation at one fixed historical cutoff; it does not demonstrate performance in other calendar periods or in deployment.
+Eligible customers are split with a stratified 60/20/20 train/validation/test split (seed 42, zero customer overlap verified). Imputation medians and CN2 bin edges are learned on training data only; trees do not need scaling and no clipping was applied. Validation data are used for hyper-parameter tuning, tree pruning and rule simplification; test labels are used only once the models are locked. A majority-class baseline is reported. Scope: this is held-out-customer evaluation at one fixed historical cutoff; it does not demonstrate performance in other calendar periods or in deployment.
 
 **Table 20. Target class distribution per split (class 1 = purchase in the next 60 days).**
 
@@ -347,7 +347,7 @@ Differences from original C4.5 (stated explicitly): numeric attributes only (no 
 
 Tuning: minimum leaf size in {5, 10, 20, 40} chosen by validation macro-F1 after pruning (selected 5). The pruned tree has 14 leaves and depth 7 (Figure 13, Appendix B). The root split is frequency_invoices (gain 0.099, gain ratio 0.141) on training counts [1109, 881].
 
-Extracted root-to-leaf IF–THEN rules are mutually exclusive and exhaustive. Table 32 (Appendix B) lists the rules with coverage (customers satisfying the conditions) and precision (share of those customers of the predicted class) on the original, non-resampled training customers. Rule precision is the accuracy within one rule's coverage and is not the overall classifier accuracy. Tests verify that rule-based prediction equals tree traversal.
+Extracted root-to-leaf IF–THEN rules are mutually exclusive and exhaustive. Table 31 (Appendix B) lists the rules with coverage (customers satisfying the conditions) and precision (share of those customers of the predicted class) on the original, non-resampled training customers. Rule precision is the accuracy within one rule's coverage and is not the overall classifier accuracy. Tests verify that rule-based prediction equals tree traversal.
 
 ## 7. CN2 Classification and Rule Optimisation
 
@@ -366,7 +366,7 @@ CN2 is the real implementation from Orange3 (Orange.classification.rules.CN2Lear
 | invoices_last_90d | 0, 1, 2, 20 |
 | is_uk | 0, 1 |
 
-Table 33 (Appendix B) reports raw coverage (rows satisfying the rule alone) and effective coverage (rows for which the rule is the first match, i.e. after earlier rules removed their rows), with the corresponding precisions; the last row is the default rule. Checks: the exported rules reproduce Orange's own predictions, and the class distribution Orange recorded when learning each rule equals our effective coverage, confirming exclusive sequential covering.
+Table 32 (Appendix B) reports raw coverage (rows satisfying the rule alone) and effective coverage (rows for which the rule is the first match, i.e. after earlier rules removed their rows), with the corresponding precisions; the last row is the default rule. Checks: the exported rules reproduce Orange's own predictions, and the class distribution Orange recorded when learning each rule equals our effective coverage, confirming exclusive sequential covering.
 
 ### 7.1 Fair evaluation on the same test customers
 
@@ -393,7 +393,7 @@ Both classifiers are scored on the same 664 held-out test customers with identic
 
 *Figure 9. Test confusion matrices (rows = true class, columns = predicted class).*
 
-Uncertainty on the test comparison (post-hoc, not used for selection; paired bootstrap over test customers (B=2000, seed 42) and exact McNemar test; models not refitted). Model versus baseline: the C4.5-style tree improves accuracy by 11.1 points (95% interval 6.3 to 15.7; exact McNemar p = 6.2e-06) and CN2 by 13.1 points (8.4 to 17.6; p = 3.2e-08); both intervals exclude zero, so the gain over the baseline is not explained by test sampling variation alone. C4.5-style versus CN2 is a different, much smaller difference: -2.0 accuracy points (-4.7 to 0.6; p = 0.20) and -1.7 macro-F1 points. No statistically significant difference was detected between C4.5-style and CN2 on this held-out test set. A nonsignificant test does not establish that the two models are equivalent. Caveats: uncertainty from this fixed test set does not capture variation from retraining or from different historical cutoffs (the bootstrap resamples test customers only and the models are not refitted); the validation set was reused for tuning and pruning, so validation scores are optimistic; some C4.5-style leaves contain fewer than ten customers.
+Caveats: the validation set was reused for tuning and pruning, so validation scores are optimistic; some C4.5-style leaves contain fewer than ten customers.
 
 ### 7.2 Rule simplification
 
@@ -423,26 +423,15 @@ Result: the C4.5 rule set keeps 14 rules but total conditions fall to 40; the CN
 
 Class encoding: class 1 (positive) = at least one positive purchase in the next 60 days; class 0 = none. Class distribution (Table 20, Figure 10): class 1 has 1,469 customers (44.3%) and class 0 has 1,848 (55.7%) of the 3,317 eligible customers, almost identical in every split because of stratification. The majority class is therefore class 0, and the majority baseline predicts 'no purchase' for everyone. Criterion stated beforehand (config.yaml): imbalance is 'meaningful' when the minority class is below 35% of customers (practical rule of thumb, not a universal law). The minority class (class 1) is 44.3% (majority:minority ratio 1.26:1), so imbalance is NOT meaningful and no treatment is required; the majority baseline scores accuracy 0.56 but macro-F1 only 0.36.
 
-As a transparent sensitivity check we nevertheless ran training-only random oversampling of the minority class to parity (seed 42) for both classifiers, tuning each variant on validation. Oversampling was applied after splitting; training counts changed from [1109, 881] to [1109, 1109], while validation [369, 294] and test [370, 294] are unchanged. The final variant is selected on validation only, and oversampling would only be chosen if imbalance were meaningful and validation macro-F1 improved by more than 0.01: C4.5 original 0.715 vs oversampled 0.696; CN2 original 0.709 vs oversampled 0.707. Both selected variants are therefore 'original'. Table 25 reports all locked variants on the test set for transparency (not used for selection). Rule business coverage is always computed on the original, unresampled customers; oversampled training counts are not real customer counts.
-
-**Table 25. Original versus oversampled training (test set; sensitivity analysis, not used for selection).**
-
-| model | variant | accuracy | macro_f1 | balanced_accuracy | precision_pos | recall_pos | f1_pos | n_rules | total_conditions |
-|---|---|---|---|---|---|---|---|---|---|
-| C4.5-style | original  [selected] | 0.669 | 0.660 | 0.659 | 0.640 | 0.575 | 0.606 | 14 | 51 |
-| CN2 (Orange) | original  [selected] | 0.688 | 0.677 | 0.676 | 0.676 | 0.568 | 0.617 | 13 | 22 |
-| C4.5-style | oversampled  [sensitivity] | 0.670 | 0.669 | 0.671 | 0.616 | 0.677 | 0.645 | 13 | 46 |
-| CN2 (Orange) | oversampled  [sensitivity] | 0.687 | 0.680 | 0.679 | 0.658 | 0.609 | 0.633 | 17 | 29 |
-
 ![Figure 10. Target class distribution in the train, validation and test splits.](../outputs/figures/class_distribution.png)
 
 *Figure 10. Target class distribution in the train, validation and test splits.*
 
 ## 9. Association Analysis
 
-Transaction definition: one eligible invoice = one basket. Eligible = view-B invoices after removing non-merchandise stock codes; products are StockCode values and descriptions are display labels only. No country restriction was needed. The eligible basket universe is 19,773 invoices (187 of the 19,960 view-B invoices contained only non-merchandise lines and are excluded) with 3,908 distinct products. Repeated product lines within an invoice (5,248 lines) collapse to a single item (binary presence). Single-item invoices (1,500) stay in the support denominator because they still count toward product support although they cannot support a two-item rule. Basket size: mean 26.2, median 15, maximum 1108 products (Table 26).
+Transaction definition: one eligible invoice = one basket. Eligible = view-B invoices after removing non-merchandise stock codes; products are StockCode values and descriptions are display labels only. No country restriction was needed. The eligible basket universe is 19,773 invoices (187 of the 19,960 view-B invoices contained only non-merchandise lines and are excluded) with 3,908 distinct products. Repeated product lines within an invoice (5,248 lines) collapse to a single item (binary presence). Single-item invoices (1,500) stay in the support denominator because they still count toward product support although they cannot support a two-item rule. Basket size: mean 26.2, median 15, maximum 1108 products (Table 25).
 
-**Table 26. Distribution of basket sizes (distinct merchandise products per invoice).**
+**Table 25. Distribution of basket sizes (distinct merchandise products per invoice).**
 
 | basket_size | baskets | share_pct |
 |---|---|---|
@@ -454,9 +443,9 @@ Transaction definition: one eligible invoice = one basket. Eligible = view-B inv
 | 21-50 | 5,327 | 26.941 |
 | >50 | 2,096 | 10.600 |
 
-Formulas, with N baskets: support(A⇒C) = n(A∪C)/N; confidence = n(A∪C)/n(A); lift = confidence / (n(C)/N). Lift above 1 means the consequent appears more often with A than on average; it is not causation. FP-Growth (mlxtend, sparse input) was run with minimum support 0.01 (198 baskets), minimum confidence 0.5 and maximum itemset length 3. Candidate thresholds 0.02/0.015/0.01 gave 61, 205, 801 rules; 0.01 was kept because it is still computationally trivial and surfaces the product families (Table 27). Result: 1,981 frequent itemsets (of length 1, 2 and 3: 829, 894, 258) and 801 rules.
+Formulas, with N baskets: support(A⇒C) = n(A∪C)/N; confidence = n(A∪C)/n(A); lift = confidence / (n(C)/N). Lift above 1 means the consequent appears more often with A than on average; it is not causation. FP-Growth (mlxtend, sparse input) was run with minimum support 0.01 (198 baskets), minimum confidence 0.5 and maximum itemset length 3. Candidate thresholds 0.02/0.015/0.01 gave 61, 205, 801 rules; 0.01 was kept because it is still computationally trivial and surfaces the product families (Table 26). Result: 1,981 frequent itemsets (of length 1, 2 and 3: 829, 894, 258) and 801 rules.
 
-**Table 27. Number of itemsets and rules for candidate minimum supports.**
+**Table 26. Number of itemsets and rules for candidate minimum supports.**
 
 | min_support | frequent_itemsets | rules_conf_ge_0.5 |
 |---|---|---|
@@ -464,9 +453,9 @@ Formulas, with N baskets: support(A⇒C) = n(A∪C)/N; confidence = n(A∪C)/n(A
 | 0.015 | 756 | 205 |
 | 0.010 | 1,981 | 801 |
 
-Ranking: rules with lift ≥ 1.5 are ranked by the mean of the ranks of support, confidence and lift (to avoid showcasing very rare high-lift rules), and the reverse direction of a symmetric pair is dropped. Table 28 lists the top ten rules; metrics were re-computed directly from basket counts for the first three rules and match exactly (outputs/tables/association_manual_verification.csv; also unit-tested).
+Ranking: rules with lift ≥ 1.5 are ranked by the mean of the ranks of support, confidence and lift (to avoid showcasing very rare high-lift rules), and the reverse direction of a symmetric pair is dropped. Table 27 lists the top ten rules; metrics were re-computed directly from basket counts for the first three rules and match exactly (outputs/tables/association_manual_verification.csv; also unit-tested).
 
-**Table 28. Top association rules (support, confidence, lift and number of supporting baskets).**
+**Table 27. Top association rules (support, confidence, lift and number of supporting baskets).**
 
 | rule | support | confidence | lift | supporting_baskets |
 |---|---|---|---|---|
@@ -489,9 +478,9 @@ Interpretation: the strongest patterns are product families sold in colour or de
 
 ## 10. Optional Extension: PCA
 
-PCA is applied to the same standardised log1p RFM matrix used by K-means. The first component explains 75.1% of the variance and the first two 93.9% (three components trivially 100% since there are three features; Table 29). The 2-D projection coloured by K-means cluster (Figure 12) shows that the clusters are arranged along the first component, which mostly contrasts loyal high-value customers with lapsed ones. PCA is used for visualisation only: it does not independently validate the clusters, and apparent overlap in two dimensions does not prove or disprove the grouping.
+PCA is applied to the same standardised log1p RFM matrix used by K-means. The first component explains 75.1% of the variance and the first two 93.9% (three components trivially 100% since there are three features; Table 28). The 2-D projection coloured by K-means cluster (Figure 12) shows that the clusters are arranged along the first component, which mostly contrasts loyal high-value customers with lapsed ones. PCA is used for visualisation only: it does not independently validate the clusters, and apparent overlap in two dimensions does not prove or disprove the grouping.
 
-**Table 29. PCA explained variance.**
+**Table 28. PCA explained variance.**
 
 | component | explained_variance_ratio | cumulative |
 |---|---|---|
@@ -499,7 +488,7 @@ PCA is applied to the same standardised log1p RFM matrix used by K-means. The fi
 | PC2 | 0.187 | 0.939 |
 | PC3 | 0.061 | 1.000 |
 
-**Table 30. PCA loadings of the three log-RFM features.**
+**Table 29. PCA loadings of the three log-RFM features.**
 
 | feature | PC1 | PC2 | PC3 |
 |---|---|---|---|
@@ -524,7 +513,7 @@ Main limitations:
 - Incomplete boundary month: December 2011 covers 9 days; it must not be compared with complete months.
 - Fixed-cutoff classification: one cutoff and one held-out customer sample; test size of a few hundred customers gives wide uncertainty and no evidence about other periods; the validation set was reused for tuning.
 - C4.5 and CN2 differ from the originals (validation reduced-error pruning, no C4.5rules, Laplace instead of entropy, discretised numerics, no '!=' selectors); k = 2 has a higher silhouette than the chosen k = 3.
-- Rule sets learned on small leaves are unstable; the bootstrap intervals cover test-sample variation only, and no retraining-based or repeated-cutoff validation was computed.
+- Rule sets learned on small leaves are unstable, and no retraining-based or repeated-cutoff validation was computed.
 
 Conclusion. The project delivers a reproducible, tested pipeline in which each method is matched to an appropriate data representation, results are reconciled to explicit data views, leakage is controlled by construction and tests, and weaknesses are reported rather than hidden. Natural next steps would be repeated rolling cutoffs, pessimistic-error pruning or the original C4.5 release, and incorporating returns into a customer-level net value.
 
@@ -556,9 +545,9 @@ This report was prepared by the EED466 project group: Faris Kishtah, Nour El-Din
 
 ## Appendix A. Reproducibility and Verification
 
-Run: python run_project.py --tests (creates all outputs, runs 18+ programmatic checks and the pytest suite). Table 31 lists the programmatic checks recorded in outputs/run_manifest.json.
+Run: python run_project.py --tests (creates all outputs, runs 17 programmatic checks and the pytest suite). Table 30 lists the programmatic checks recorded in outputs/run_manifest.json.
 
-**Table 31. Programmatic verification checks recorded in the run manifest.**
+**Table 30. Programmatic verification checks recorded in the run manifest.**
 
 | check | passed |
 |---|---|
@@ -577,13 +566,12 @@ Run: python run_project.py --tests (creates all outputs, runs 18+ programmatic c
 | preprocessing_fitted_on_train_only | yes |
 | both_classifiers_scored_on_identical_test_customers | yes |
 | confusion_totals_equal_test_size | yes |
-| oversampling_only_changes_train | yes |
 | association_metrics_match_direct_counts | yes |
 | all_registered_outputs_exist | yes |
 
 ## Appendix B. Decision Tree and Rule Sets (training customers)
 
-**Table 32. C4.5-style rules before simplification (training customers): coverage and precision.**
+**Table 31. C4.5-style rules before simplification (training customers): coverage and precision.**
 
 | order | rule | raw_coverage | raw_precision |
 |---|---|---|---|
@@ -603,7 +591,7 @@ Run: python run_project.py --tests (creates all outputs, runs 18+ programmatic c
 | 14 | IF frequency_invoices in (1, 3] AND monetary_gbp > 536 AND recency_days <= 145 AND invoices_last_90d <= 2 AND n_distinct_products > 7 THEN class=1 | 321 | 0.533 |
 | 15 | DEFAULT -> class=0 | 0 |  |
 
-**Table 33. CN2 ordered rules before simplification (training customers): raw/effective coverage and precision; last row = default rule.**
+**Table 32. CN2 ordered rules before simplification (training customers): raw/effective coverage and precision; last row = default rule.**
 
 | order | rule | raw_coverage | effective_coverage | raw_precision | effective_precision |
 |---|---|---|---|---|---|
@@ -622,7 +610,7 @@ Run: python run_project.py --tests (creates all outputs, runs 18+ programmatic c
 | 13 | IF frequency_invoices in (2, 4] THEN class=1 | 367 | 275 | 0.499 | 0.560 |
 | 14 | DEFAULT -> class=0 | 358 | 358 | 0.575 | 0.575 |
 
-**Table 34. C4.5-style simplified rules (training customers).**
+**Table 33. C4.5-style simplified rules (training customers).**
 
 | order | rule | raw_coverage | effective_coverage | raw_precision |
 |---|---|---|---|---|
@@ -642,7 +630,7 @@ Run: python run_project.py --tests (creates all outputs, runs 18+ programmatic c
 | 14 | IF monetary_gbp > 536 AND recency_days <= 145 THEN class=1 | 894 | 321 | 0.655 |
 | 15 | DEFAULT -> class=0 | 0 | 0 |  |
 
-**Table 35. CN2 simplified rules (training customers).**
+**Table 34. CN2 simplified rules (training customers).**
 
 | order | rule | raw_coverage | effective_coverage | raw_precision |
 |---|---|---|---|---|

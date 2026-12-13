@@ -39,15 +39,15 @@ def build(execute=True):
     c.append(code("rp.stage_clustering(ctx)\nprint(ctx['res']['rfm']); show('rfm_skewness'); show('distance_demo'); show('kmeans_sweep'); print(ctx['res']['kmeans'])\nfig('kmeans_k_selection', 650); show('cluster_profile'); fig('cluster_shares', 600)\nshow('pca_explained_variance'); fig('pca_clusters', 500)"))
     c.append(md("## 5. Classification: target, leakage control, C4.5-style tree, CN2 (Orange), evaluation, simplification, imbalance\n"
                 "Target: *will an existing customer make ≥1 positive purchase in [2011-09-01, 2011-10-31) (60 days)?* Features use only rows before the cutoff. "
-                "Our C4.5-style tree is **not** sklearn CART; CN2 is Orange's implementation. Validation chooses hyper-parameters and variants; the test set is used once."))
+                "Our C4.5-style tree is **not** sklearn CART; CN2 is Orange's implementation. Validation chooses hyper-parameters; the test set is used once."))
     c.append(code("rp.stage_classification(ctx)\nclf = ctx['res']['classification']\nprint(json.dumps(clf['dataset_info'], indent=1)); show('class_distribution_by_split'); print(clf['imbalance'])"))
     c.append(code("print(open('outputs/rules/c45_tree.txt').read()); fig('c45_tree', 900); show('c45_rules_original', 16)"))
     c.append(md("*Rule precision* is accuracy inside one rule's coverage; it is not the classifier's accuracy. For CN2, *effective coverage* only counts rows not already captured by earlier rules."))
     c.append(code("cn = pd.read_csv('outputs/tables/cn2_rules_original.csv'); display(cn[cn.dataset=='train_original'].drop(columns='dataset'))"))
     c.append(code("show('tuning_grid_validation', 30); show('model_comparison', 30); fig('confusion_matrices_test', 550)"))
     c.append(md("### Rule simplification and class imbalance\nAcceptance criterion fixed before test evaluation: whole-list validation macro-F1 drop ≤ 0.005 and rule Laplace precision drop ≤ 0.03. "
-                "Imbalance criterion fixed in `config.yaml` (minority share < 35%); oversampling is applied to **training only** and run here as a sensitivity check."))
-    c.append(code("show('rule_simplification_log', 20); print(clf['variant_selection']); print(clf['oversampling'])"))
+                "Imbalance criterion fixed in `config.yaml` (minority share < 35%); the imbalance is not meaningful, so no treatment is applied."))
+    c.append(code("show('rule_simplification_log', 20); print(clf['imbalance'])"))
     c.append(md("## 6. Association analysis\nBasket = one invoice of positive merchandise lines; repeated lines collapse; single-item invoices stay in the denominator. FP-Growth on a sparse matrix; metrics re-checked from counts."))
     c.append(code("rp.stage_association(ctx)\nprint({k: v for k, v in ctx['res']['association'].items()})\nshow('association_threshold_counts'); show('association_top_rules', 10); show('association_manual_verification'); fig('association_scatter', 450)"))
     c.append(md("## 7. Verification\nProgrammatic consistency checks (the pytest suite is run separately: `python -m pytest -q tests`)."))

@@ -144,12 +144,12 @@ def build():
     for c in ["accuracy", "macro_f1", "precision_pos", "recall_pos"]: t[c] = t[c].round(3)
     t["n_rules"] = t.n_rules.apply(lambda v: "" if pd.isna(v) else int(v)); t["total_conditions"] = t.total_conditions.apply(lambda v: "" if pd.isna(v) else int(v))
     s = slide("Model comparison, simplification and class imbalance",
-              f"Both models are scored on the same {C['test_n']} test customers. Majority baseline (always class 0) is 55.7 percent accuracy; both models beat it clearly (paired-bootstrap intervals exclude zero) ; No statistically significant difference was detected between C4.5-style and CN2 on this held-out test set. Simplification removed conditions while checking the whole ordered list on validation. Class 1 (purchase) is {C['class_balance']['class1_pct']:.1f} percent and class 0 is {C['class_balance']['class0_pct']:.1f} percent, so imbalance is not meaningful under the pre-set criterion (minority below 35 percent); no treatment applied. Oversampling was run as a training-only sensitivity check and was not selected on validation.", 1.4)
+              f"Both models are scored on the same {C['test_n']} test customers. Majority baseline (always class 0) is 55.7 percent accuracy; both models beat it clearly. Simplification removed conditions while checking the whole ordered list on validation. Class 1 (purchase) is {C['class_balance']['class1_pct']:.1f} percent and class 0 is {C['class_balance']['class0_pct']:.1f} percent, so imbalance is not meaningful under the pre-set criterion (minority below 35 percent); no treatment applied.", 1.4)
     table(s, t, 0.4, 1.2, 12.5, 12, [2.0, 3.2, 1.1, 1.1, 1.3, 1.1, 1.0, 1.7])
     bullets(s, [f"Same {C['test_n']} test customers; class order (0, 1) explicit; confusion matrices in report",
-                f"Imbalance: class 1 = {C['class_balance']['class1_pct']:.1f}% (minority) ≥ 35% → not meaningful, no treatment; oversampling run only as sensitivity (not selected)",
+                f"Imbalance: class 1 = {C['class_balance']['class1_pct']:.1f}% (minority) ≥ 35% → not meaningful, no treatment",
                 f"Simplification (validation-checked, whole list): C4.5 rules {C['simplified_summary']['c45']['total_conditions']} conditions, CN2 {C['simplified_summary']['cn2']['total_conditions']}",
-                f"Both models beat the baseline (95% CI of accuracy gain: C4.5 {100*C['significance']['c45_minus_baseline']['accuracy_diff_ci95'][0]:.1f} to {100*C['significance']['c45_minus_baseline']['accuracy_diff_ci95'][1]:.1f} pts); no significant C4.5-vs-CN2 difference detected (p={C['significance']['c45_minus_cn2']['p_value_exact_mcnemar']:.2f})"], x=0.5, y=4.6, w=12.3, size=15)
+                f"Both models beat the baseline (test accuracy: baseline {100*float(cmp_[(cmp_.split == 'test') & (cmp_.model == 'Majority baseline')].accuracy.iloc[0]):.1f}%, C4.5-style {100*float(t[t.model == 'C4.5-style'].accuracy.iloc[0]):.1f}%, CN2 {100*float(t[t.model == 'CN2 (Orange)'].accuracy.iloc[0]):.1f}%)"], x=0.5, y=4.6, w=12.3, size=15)
 
     tr = T("association_top_rules").head(4)
     s = slide("Association rules: products bought together",

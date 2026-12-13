@@ -28,13 +28,12 @@ The Vercel project `eed466-online-retail` is connected to this GitHub repository
 
 ## Verified status (this run)
 - Data: 541,909 rows × 8, SHA-256 `43465a06f2ccf7c8…`, 2010-12-01 to 2011-12-09.
-- Programmatic checks passed: True (18 checks). pytest: {'returncode': 0, 'summary': '31 passed in 11.52s'}.
+- Programmatic checks passed: True (17 checks). pytest: {'returncode': 0, 'summary': '30 passed in 17.95s'}.
 - Seeds: 42 everywhere. Versions are recorded in `outputs/run_manifest.json`.
 
 ## Honest notes
-- The C4.5 implementation is C4.5-*style* (see report §6.3 for differences). CN2 is Orange's CN2Learner (ordered rules). Imbalance is not meaningful in this target, so oversampling is only a sensitivity check.
+- The C4.5 implementation is C4.5-*style* (see report §6.3 for differences). CN2 is Orange's CN2Learner (ordered rules). Imbalance is not meaningful in this target, so no treatment is applied.
 - k = 2 has the highest silhouette; k = 3 was chosen for practical segmentation (report §5).
-- Known nondeterminism: Orange CN2 trained on the *oversampled* training set can break ties differently between runs, so some cells of `outputs/tables/tuning_grid_validation.csv` for that unselected sensitivity variant vary slightly. Selected models, test metrics and significance results are reproduced exactly.
 - The raw data file is not redistributed. The DOCX is generated with python-docx and was not paginated through Word; the PDF is the reviewed version.
 
 ## Group members

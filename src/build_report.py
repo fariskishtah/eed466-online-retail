@@ -174,7 +174,7 @@ def content() -> Doc:
     v = MAN["versions"]
     d.para(f"Python {v['python']}; pandas {v['pandas']} (data handling), NumPy {v['numpy']}, SciPy {v['scipy']}, scikit-learn {v['scikit-learn']} (K-means, StandardScaler, PCA, silhouette, stratified splits), "
            f"Orange3 {v['Orange3']} (CN2), mlxtend {v['mlxtend']} (FP-Growth, association rules), Matplotlib {v['matplotlib']} (figures), openpyxl {v['openpyxl']} (Excel reading), python-docx/python-pptx (documents). "
-           "The C4.5-style tree is our own implementation (Section 6). Seed 42 is used for sampling, splitting, oversampling, K-means and PCA.")
+           "The C4.5-style tree is our own implementation (Section 6). Seed 42 is used for sampling, splitting, K-means and PCA.")
 
     # ---- 3
     d.h(1, "3. Preprocessing")
@@ -277,7 +277,7 @@ def content() -> Doc:
     d.h(2, "6.2 Evaluation strategy")
     st = T("class_distribution_by_split")
     d.para("Eligible customers are split with a stratified 60/20/20 train/validation/test split (seed 42, zero customer overlap verified). Imputation medians and CN2 bin edges are learned on training data only; trees do not need scaling and no clipping was applied. "
-           "Validation data are used for hyper-parameter tuning, tree pruning, rule simplification and variant selection; test labels are used only once the variants are locked. A majority-class baseline is reported. "
+           "Validation data are used for hyper-parameter tuning, tree pruning and rule simplification; test labels are used only once the models are locked. A majority-class baseline is reported. "
            "Scope: this is held-out-customer evaluation at one fixed historical cutoff; it does not demonstrate performance in other calendar periods or in deployment.")
     d.table(fmt_df(st), "Target class distribution per split (class 1 = purchase in the next 60 days).", None, 8, key="classdist")
     d.h(2, "6.3 The C4.5-style classifier")
@@ -321,11 +321,7 @@ def content() -> Doc:
     cmx = cmp_[(cmp_.split == "test") & (cmp_.variant.str.contains("selected")) & (~cmp_.variant.str.contains("simplified"))][["model", "tn", "fp", "fn", "tp"]]
     d.table(cmx, "Test confusion matrices as counts (TN, FP, FN, TP; class order 0 then 1; each sums to the test size).", [1.8, 0.8, 0.8, 0.8, 0.8], 8)
     d.fig("confusion_matrices_test", "Test confusion matrices (rows = true class, columns = predicted class).", 5.0)
-    SG = C["significance"]
-    d.para(f"Uncertainty on the test comparison (post-hoc, not used for selection; {SG['method']}). Model versus baseline: the C4.5-style tree improves accuracy by {100*SG['c45_minus_baseline']['accuracy_diff']:.1f} points (95% interval {100*SG['c45_minus_baseline']['accuracy_diff_ci95'][0]:.1f} to {100*SG['c45_minus_baseline']['accuracy_diff_ci95'][1]:.1f}; exact McNemar p = {SG['c45_minus_baseline']['p_value_exact_mcnemar']:.1e}) "
-           f"and CN2 by {100*SG['cn2_minus_baseline']['accuracy_diff']:.1f} points ({100*SG['cn2_minus_baseline']['accuracy_diff_ci95'][0]:.1f} to {100*SG['cn2_minus_baseline']['accuracy_diff_ci95'][1]:.1f}; p = {SG['cn2_minus_baseline']['p_value_exact_mcnemar']:.1e}); both intervals exclude zero, so the gain over the baseline is not explained by test sampling variation alone. "
-           f"C4.5-style versus CN2 is a different, much smaller difference: {100*SG['c45_minus_cn2']['accuracy_diff']:.1f} accuracy points ({100*SG['c45_minus_cn2']['accuracy_diff_ci95'][0]:.1f} to {100*SG['c45_minus_cn2']['accuracy_diff_ci95'][1]:.1f}; p = {SG['c45_minus_cn2']['p_value_exact_mcnemar']:.2f}) and {100*SG['c45_minus_cn2']['macro_f1_diff']:.1f} macro-F1 points. No statistically significant difference was detected between C4.5-style and CN2 on this held-out test set. A nonsignificant test does not establish that the two models are equivalent. "
-           "Caveats: uncertainty from this fixed test set does not capture variation from retraining or from different historical cutoffs (the bootstrap resamples test customers only and the models are not refitted); the validation set was reused for tuning and pruning, so validation scores are optimistic; "
+    d.para("Caveats: the validation set was reused for tuning and pruning, so validation scores are optimistic; "
            "some C4.5-style leaves contain fewer than ten customers.")
 
     d.h(2, "7.2 Rule simplification")
@@ -345,21 +341,11 @@ def content() -> Doc:
 
     # ---- 8
     d.h(1, "8. Class-Imbalance Analysis")
-    os_ = C["oversampling"]
-    vs = C["variant_selection"]
     CB = C["class_balance"]
     d.para(f"Class encoding: class 1 (positive) = at least one positive purchase in the next 60 days; class 0 = none. Class distribution ([[T:classdist]], [[F:class_distribution]]): class 1 has {n(CB['class1_count'])} customers ({p(CB['class1_pct'])}) and class 0 has {n(CB['class0_count'])} ({p(CB['class0_pct'])}) of the {n(I['eligible_customers'])} eligible customers, "
            f"almost identical in every split because of stratification. The majority class is therefore class 0, and the majority baseline predicts 'no purchase' for everyone. "
            f"Criterion stated beforehand (config.yaml): imbalance is 'meaningful' when the minority class is below {int(100*0.35)}% of customers (practical rule of thumb, not a universal law). "
            f"The minority class (class 1) is {p(CB['class1_pct'])} (majority:minority ratio {IM['majority_to_minority_ratio']:.2f}:1), so imbalance is NOT meaningful and no treatment is required; the majority baseline scores accuracy {base.accuracy:.2f} but macro-F1 only {base.macro_f1:.2f}.")
-    d.para("As a transparent sensitivity check we nevertheless ran training-only random oversampling of the minority class to parity (seed 42) for both classifiers, tuning each variant on validation. "
-           f"Oversampling was applied after splitting; training counts changed from {os_['train_original_counts']} to {os_['train_oversampled_counts']}, while validation {os_['validation_counts_unchanged']} and test {os_['test_counts_unchanged']} are unchanged. "
-           f"The final variant is selected on validation only, and oversampling would only be chosen if imbalance were meaningful and validation macro-F1 improved by more than 0.01: "
-           f"C4.5 original {vs['c45']['val_macro_f1_original']:.3f} vs oversampled {vs['c45']['val_macro_f1_oversampled']:.3f}; CN2 original {vs['cn2']['val_macro_f1_original']:.3f} vs oversampled {vs['cn2']['val_macro_f1_oversampled']:.3f}. "
-           "Both selected variants are therefore 'original'. [[T:os]] reports all locked variants on the test set for transparency (not used for selection). Rule business coverage is always computed on the original, unresampled customers; "
-           "oversampled training counts are not real customer counts.")
-    sens = cmp_[(cmp_.split == "test") & (cmp_.variant.str.contains("original|oversampled"))][cols].drop(columns=["split"])
-    d.table(fmt_df(sens), "Original versus oversampled training (test set; sensitivity analysis, not used for selection).", None, 7, key="os")
     d.fig("class_distribution", "Target class distribution in the train, validation and test splits.", 5.6)
 
     # ---- 9
@@ -410,7 +396,7 @@ def content() -> Doc:
         "Incomplete boundary month: December 2011 covers 9 days; it must not be compared with complete months.",
         "Fixed-cutoff classification: one cutoff and one held-out customer sample; test size of a few hundred customers gives wide uncertainty and no evidence about other periods; the validation set was reused for tuning.",
         "C4.5 and CN2 differ from the originals (validation reduced-error pruning, no C4.5rules, Laplace instead of entropy, discretised numerics, no '!=' selectors); k = 2 has a higher silhouette than the chosen k = 3.",
-        "Rule sets learned on small leaves are unstable; the bootstrap intervals cover test-sample variation only, and no retraining-based or repeated-cutoff validation was computed."])
+        "Rule sets learned on small leaves are unstable, and no retraining-based or repeated-cutoff validation was computed."])
     d.para("Conclusion. The project delivers a reproducible, tested pipeline in which each method is matched to an appropriate data representation, results are reconciled to explicit data views, leakage is controlled by construction and tests, "
            "and weaknesses are reported rather than hidden. Natural next steps would be repeated rolling cutoffs, pessimistic-error pruning or the original C4.5 release, and incorporating returns into a customer-level net value.")
 
@@ -445,7 +431,7 @@ def content() -> Doc:
     d.pagebreak()
     d.h(1, "Appendix A. Reproducibility and Verification")
     chk = MAN["verification"]["programmatic_checks"]
-    d.para("Run: python run_project.py --tests (creates all outputs, runs 18+ programmatic checks and the pytest suite). [[T:checks]] lists the programmatic checks recorded in outputs/run_manifest.json.")
+    d.para("Run: python run_project.py --tests (creates all outputs, runs 17 programmatic checks and the pytest suite). [[T:checks]] lists the programmatic checks recorded in outputs/run_manifest.json.")
     d.table(pd.DataFrame({"check": list(chk), "passed": ["yes" if v else "NO" for v in chk.values()]}), "Programmatic verification checks recorded in the run manifest.", [4.8, 0.8], 7.5, key="checks")
     d.h(1, "Appendix B. Decision Tree and Rule Sets (training customers)")
     d.table(fmt_df(crt), "C4.5-style rules before simplification (training customers): coverage and precision.", [0.4, 4.6, 0.8, 0.8], 7, key="c45rules")
@@ -575,7 +561,8 @@ def _colgroup(widths, n_cols):
 def render_html(d: Doc, path):
     """Print-ready HTML (same blocks as the DOCX) used only to produce the PDF through headless Chrome."""
     import html as H, base64
-    fd = "/Applications/Microsoft Word.app/Contents/Resources/DFonts/"
+    import os
+    fd = os.environ.get("CALIBRI_DIR", "/Applications/Microsoft Word.app/Contents/Resources/DFonts/").rstrip("/") + "/"
     css = f"""
     @font-face {{ font-family: CalibriX; src: url('file://{fd}Calibri.ttf'); font-weight: 400; }}
     @font-face {{ font-family: CalibriX; src: url('file://{fd}Calibrib.ttf'); font-weight: 700; }}
@@ -618,7 +605,8 @@ def render_html(d: Doc, path):
 
 def render_pdf(html_path, pdf_path):
     import subprocess
-    chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    import os
+    chrome = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
     subprocess.run([chrome, "--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--no-pdf-header-footer",
                     f"--print-to-pdf={pdf_path}", f"file://{html_path}"], check=True, capture_output=True, timeout=180)
 

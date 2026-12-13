@@ -40,7 +40,7 @@ Real CN2 from Orange3: beam search, Laplace quality, significance test, minimum 
 
 ## Slide 10: Model comparison, simplification and class imbalance  (~1.1 min)
 
-Both models are scored on the same 664 test customers. Majority baseline (always class 0) is 55.7 percent accuracy; both models beat it clearly (paired-bootstrap intervals exclude zero) ; No statistically significant difference was detected between C4.5-style and CN2 on this held-out test set. Simplification removed conditions while checking the whole ordered list on validation. Class 1 (purchase) is 44.3 percent and class 0 is 55.7 percent, so imbalance is not meaningful under the pre-set criterion (minority below 35 percent); no treatment applied. Oversampling was run as a training-only sensitivity check and was not selected on validation.
+Both models are scored on the same 664 test customers. Majority baseline (always class 0) is 55.7 percent accuracy; both models beat it clearly. Simplification removed conditions while checking the whole ordered list on validation. Class 1 (purchase) is 44.3 percent and class 0 is 55.7 percent, so imbalance is not meaningful under the pre-set criterion (minority below 35 percent); no treatment applied.
 
 ## Slide 11: Association rules: products bought together  (~0.8 min)
 

@@ -59,28 +59,18 @@ export interface Segments {
 }
 
 export interface ModelRow {
-  model: string; variant: string; kind: "baseline" | "selected" | "simplified" | "sensitivity"; split: "validation" | "test";
+  model: string; variant: string; kind: "baseline" | "selected" | "simplified"; split: "validation" | "test";
   n: number; accuracy: number; macro_f1: number; balanced_accuracy: number; precision_pos: number; recall_pos: number; f1_pos: number;
   tn: number; fp: number; fn: number; tp: number; n_rules?: number | null; total_conditions?: number | null; mean_rule_length?: number | null;
 }
 export interface Coverage { raw_coverage: number; effective_coverage: number; raw_precision: number | null; effective_precision: number | null }
 export interface RuleRow { order: number; rule: string; n_conditions: number; predicted_class: 0 | 1; train_original?: Coverage; validation?: Coverage; test?: Coverage; all_eligible_customers?: Coverage }
-export interface Diff { accuracy_diff: number; accuracy_diff_ci95: [number, number]; macro_f1_diff: number; macro_f1_diff_ci95: [number, number]; only_first_correct: number; only_second_correct: number; p_value_exact_mcnemar: number }
 export interface Classification {
   target: { question: string; positive_class: 1; class_labels: Record<"0" | "1", string>; class_order: [0, 1]; cutoff: string; outcome_window: string; data_ends: string; eligible: number; not_eligible_new_customers: number; features: string[]; never_used: string[] };
   class_balance: { positive_class: 1; positive_meaning: string; negative_class: 0; class0_count: number; class1_count: number; class0_pct: number; class1_pct: number; majority_class: 0 | 1 };
   splits: { split: string; customers: number; class0_no_purchase: number; class1_purchase: number; class0_pct: number; class1_pct: number }[];
   imbalance: { minority_share: number; criterion: string; meaningful_imbalance: boolean; majority_to_minority_ratio: number };
-  oversampling: { train_original_counts: [number, number]; train_oversampled_counts: [number, number]; validation_counts_unchanged: [number, number]; test_counts_unchanged: [number, number] };
-  variant_selection: Record<string, { val_macro_f1_original: number; val_macro_f1_oversampled: number; rule: string; selected_variant: string }>;
   models: ModelRow[];
-  significance: {
-    method: string; n_test: number; bootstrap_resamples: number;
-    baseline: { accuracy: number; accuracy_ci95: [number, number]; macro_f1: number; macro_f1_ci95: [number, number] };
-    c45: { accuracy: number; accuracy_ci95: [number, number]; macro_f1: number; macro_f1_ci95: [number, number] };
-    cn2: { accuracy: number; accuracy_ci95: [number, number]; macro_f1: number; macro_f1_ci95: [number, number] };
-    c45_minus_baseline: Diff; cn2_minus_baseline: Diff; c45_minus_cn2: Diff;
-  };
   selected_params: Record<string, Record<string, number | string>>;
   c45: { label: string; tree: string; leaves: number; depth: number; root: { feature: string; threshold: number; gain: number; gain_ratio: number; parent_counts: [number, number] }; rules: RuleRow[]; rules_simplified: RuleRow[]; settings: Record<string, number | string>; deviations: string[] };
   cn2: { label: string; settings: Record<string, number | string>; bin_edges: Record<string, number[]>; rules: RuleRow[]; rules_simplified: RuleRow[]; preprocessing: string[] };

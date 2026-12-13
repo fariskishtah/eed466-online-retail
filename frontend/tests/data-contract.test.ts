@@ -59,13 +59,6 @@ describe("class labels are consistent", () => {
     const base = test.find((m) => m.kind === "baseline")!;
     expect(base.accuracy).toBeCloseTo(ts.class0_pct / 100, 4);
   });
-  it("model-vs-baseline gain is reported separately from C4.5-vs-CN2", () => {
-    const s = c.significance;
-    expect(s.c45_minus_baseline.accuracy_diff_ci95[0]).toBeGreaterThan(0);
-    expect(s.cn2_minus_baseline.accuracy_diff_ci95[0]).toBeGreaterThan(0);
-    expect(s.c45_minus_cn2.accuracy_diff_ci95[0]).toBeLessThan(0);
-    expect(s.c45_minus_cn2.accuracy_diff_ci95[1]).toBeGreaterThan(0);
-  });
   it("effective rule coverage sums to the split size", () => {
     for (const rules of [c.cn2.rules, c.c45.rules]) {
       const tot = rules.reduce((s, r) => s + (r.test?.effective_coverage ?? 0), 0);

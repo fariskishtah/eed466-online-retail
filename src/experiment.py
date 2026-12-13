@@ -1,9 +1,9 @@
-"""Classification experiment: split, tune on validation, optional oversampling, simplify, evaluate once on test."""
+"""Classification experiment: split, tune on validation, simplify, evaluate once on test."""
 from __future__ import annotations
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from .classification_dataset import (FEATURES, TARGET, TrainPreprocessor, build_dataset, random_oversample, stratified_split)
+from .classification_dataset import (FEATURES, TARGET, TrainPreprocessor, build_dataset, stratified_split)
 from .c45 import C45Tree, tree_to_decision_list, plot_tree
 from .cn2_model import CN2Model
 from .evaluation import DecisionList, metrics, majority_baseline, confusion
@@ -53,11 +53,8 @@ def run_classification(cfg: dict, identified: pd.DataFrame, rec) -> dict:
     maj_val, maj_test = majority_baseline(ytr, yva), majority_baseline(ytr, yte)
     out["majority_baseline"] = {"validation": maj_val, "test": maj_test}
 
-    # ---------- training variants ----------
-    Xos, yos, _ = random_oversample(Xtr, ytr, seed)
-    variants = {"original": (Xtr, ytr), "oversampled": (Xos, yos)}
-    out["oversampling"] = {"train_original_counts": np.bincount(ytr).tolist(), "train_oversampled_counts": np.bincount(yos).tolist(),
-                           "validation_counts_unchanged": np.bincount(yva).tolist(), "test_counts_unchanged": np.bincount(yte).tolist()}
+    # ---------- training data (imbalance not meaningful -> original training data only) ----------
+    variants = {"original": (Xtr, ytr)}
 
     models, grids = {}, []
     for vname, (Xv_, yv_) in variants.items():
@@ -100,16 +97,7 @@ def run_classification(cfg: dict, identified: pd.DataFrame, rec) -> dict:
     grid_df = pd.DataFrame(grids)
     rec.table(grid_df, "tuning_grid_validation", "Validation macro-F1 for every hyper-parameter setting.")
 
-    # ---------- variant selection (validation only, locked before test) ----------
-    sel = {}
-    for algo in ("c45", "cn2"):
-        f_o = metrics(yva, models[(algo, "original")]["dl"].predict(Xva))["macro_f1"]
-        f_s = metrics(yva, models[(algo, "oversampled")]["dl"].predict(Xva))["macro_f1"]
-        use_os = bool(imb["meaningful_imbalance"] and f_s > f_o + 0.01)
-        sel[algo] = {"val_macro_f1_original": f_o, "val_macro_f1_oversampled": f_s,
-                     "rule": "oversampled iff imbalance is meaningful AND validation macro-F1 gain > 0.01",
-                     "selected_variant": "oversampled" if use_os else "original"}
-    out["variant_selection"] = sel
+    sel = {algo: {"selected_variant": "original"} for algo in ("c45", "cn2")}
     out["selected_params"] = {f"{a}_{v}": models[(a, v)]["params"] for (a, v) in models}
 
     # ---------- simplification on the SELECTED variant (train+validation only) ----------
@@ -136,7 +124,7 @@ def run_classification(cfg: dict, identified: pd.DataFrame, rec) -> dict:
         name = "C4.5-style" if algo == "c45" else "CN2 (Orange)"
         for split, X_, y_ in (("validation", Xva, yva), ("test", Xte, yte)):
             m = metrics(y_, mdl["dl"].predict(X_))
-            rows.append(_row(name, v + ("  [selected]" if sel[algo]["selected_variant"] == v else "  [sensitivity]"), split, m, mdl["dl"], mdl["leaves"]))
+            rows.append(_row(name, v + "  [selected]", split, m, mdl["dl"], mdl["leaves"]))
     for algo, sdl in simp.items():
         name = "C4.5-style" if algo == "c45" else "CN2 (Orange)"
         for split, X_, y_ in (("validation", Xva, yva), ("test", Xte, yte)):
@@ -200,43 +188,9 @@ def run_classification(cfg: dict, identified: pd.DataFrame, rec) -> dict:
     out["class_balance"] = {"positive_class": 1, "positive_meaning": "at least one positive purchase in [2011-09-01, 2011-10-31)",
                             "negative_class": 0, "class0_count": n0, "class1_count": n1,
                             "class0_pct": 100 * n0 / len(ds), "class1_pct": 100 * n1 / len(ds), "majority_class": 0 if n0 >= n1 else 1}
-    # ---------- uncertainty on the locked test comparison (post-hoc analysis, not used for selection) ----------
-    out["significance"] = _significance(yte, np.zeros(len(yte), int), models[("c45", sel["c45"]["selected_variant"])]["dl"].predict(Xte),
-                                         models[("cn2", sel["cn2"]["selected_variant"])]["dl"].predict(Xte), seed)
     out["test_n"] = int(len(te))
     out["selected_models"] = {a: sel[a]["selected_variant"] for a in sel}
     out["simplified_summary"] = {a: {"n_rules": s.n_rules, "total_conditions": s.total_conditions} for a, s in simp.items()}
     out["_objects"] = {"pp": pp, "models": models, "simp": simp, "splits": (tr, va, te), "X": (Xtr, Xva, Xte), "y": (ytr, yva, yte)}
     return out
 
-
-def _significance(y, base, p45, pcn, seed, B=2000):
-    """Exact McNemar tests on paired correctness and paired-bootstrap 95% intervals (percentile) on the single test set.
-    Customers are resampled; the models are NOT refitted, so this covers test-sampling uncertainty only."""
-    from scipy.stats import binomtest
-    n = len(y)
-    def mcnemar(a, b):
-        ca, cb = a == y, b == y
-        only_a, only_b = int((ca & ~cb).sum()), int((~ca & cb).sum())
-        tot = only_a + only_b
-        pval = float(binomtest(only_a, tot, 0.5).pvalue) if tot else 1.0
-        return {"only_first_correct": only_a, "only_second_correct": only_b, "p_value_exact_mcnemar": pval}
-    rng = np.random.default_rng(seed)
-    idx = rng.integers(0, n, size=(B, n))
-    preds = {"baseline": base, "c45": p45, "cn2": pcn}
-    acc, f1 = {k: np.empty(B) for k in preds}, {k: np.empty(B) for k in preds}
-    for b in range(B):
-        yy = y[idx[b]]
-        for k, pr in preds.items():
-            m = metrics(yy, pr[idx[b]])
-            acc[k][b], f1[k][b] = m["accuracy"], m["macro_f1"]
-    ci = lambda v: [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))]
-    pt = {k: metrics(y, pr) for k, pr in preds.items()}
-    out = {"method": "paired bootstrap over test customers (B=%d, seed %d) and exact McNemar test; models not refitted" % (B, seed), "n_test": int(n), "bootstrap_resamples": B}
-    for k in preds:
-        out[k] = {"accuracy": pt[k]["accuracy"], "accuracy_ci95": ci(acc[k]), "macro_f1": pt[k]["macro_f1"], "macro_f1_ci95": ci(f1[k])}
-    for name, a, b in (("c45_minus_baseline", "c45", "baseline"), ("cn2_minus_baseline", "cn2", "baseline"), ("c45_minus_cn2", "c45", "cn2")):
-        out[name] = {"accuracy_diff": pt[a]["accuracy"] - pt[b]["accuracy"], "accuracy_diff_ci95": ci(acc[a] - acc[b]),
-                     "macro_f1_diff": pt[a]["macro_f1"] - pt[b]["macro_f1"], "macro_f1_diff_ci95": ci(f1[a] - f1[b]),
-                     **mcnemar(preds[a], preds[b])}
-    return out

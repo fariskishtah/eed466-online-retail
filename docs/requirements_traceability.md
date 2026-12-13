@@ -18,7 +18,7 @@ Rubric weights: preprocessing 15%, OLAP 20%, similarity/clustering 15%, C4.5+CN2
 | 3.4 CN2 + rules + default | cn2_model.py (Orange) | rules/cn2_rules.txt; tables/cn2_rules_original.csv | §7 | Orange-vs-first-match equality; covering counts |
 | 3.4 Accuracy, confusion matrix, P/R/F1 | evaluation.py, experiment.py | tables/model_comparison.csv; figures/confusion_matrices_test.png | §7.1 | confusion totals = test size |
 | 3.4 Simplify rules of both methods | rule_simplification.py | tables/rule_simplification_log.csv; rules/*_simplified.txt | §7.2 | criterion fixed before test |
-| 3.5 Class imbalance | experiment.py | tables/class_distribution_by_split.csv; tuning_grid_validation.csv | §8 | oversampling affects train only (verify) |
+| 3.5 Class imbalance | experiment.py | tables/class_distribution_by_split.csv | §8 | criterion fixed in config before looking at counts |
 | 3.6 Association analysis | association.py | tables/association_*.csv | §9 | metrics re-computed from counts; tests/test_association_metrics.py |
 | 4 Optional extension: PCA (one) | clustering.pca_extension | tables/pca_*.csv; figures/pca_clusters.png | §10 | explained variance printed |
 | 5 Deliverables: report, code, data, presentation | report/, notebooks/, data/processed, presentation/ | see README | — | files exist (verify: all_registered_outputs_exist) |
