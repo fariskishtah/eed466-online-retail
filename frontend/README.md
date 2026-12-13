@@ -4,14 +4,8 @@ Static, read-only dashboard for the EED466 Online Retail project. It renders **p
 
 Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Recharts 3. Lockfile: `package-lock.json` (commit it).
 
-## Refresh workflow
-```bash
-# from the project root, with the Python venv active
-python run_project.py --tests          # 1. regenerate all outputs and run checks
-python -m src.export_dashboard         # 2. write aggregates to frontend/public/data and verified downloads to frontend/public/downloads
-cd frontend && npm ci && npm run build # 3. build the site
-```
-`src.export_dashboard` writes only aggregates (no CustomerID, customer rows, raw invoices, XLSX files or models) and fails if an identifier key or NaN/Infinity token appears.
+## Data
+`public/data` holds the saved aggregate results of the analysis (no CustomerID, customer rows, raw invoices, XLSX files or models); `public/downloads` holds the final report and presentation.
 
 ## Local use
 ```bash

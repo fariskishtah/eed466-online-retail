@@ -224,9 +224,7 @@
     "silhouette_computed_on": "all customers (no sampling)",
     "silhouette_final": 0.33720826318305847,
     "sensitivity_ari_without_top1pct_monetary": 0.8225770251100843,
-    "sensitivity_customers_removed": 44,
-    "raw_scale_min_cluster_size": 5,
-    "raw_scale_ari_vs_final": 0.01000116334849217
+    "sensitivity_customers_removed": 44
   },
   "segments": {
     "0": "Recent mid-value customers",

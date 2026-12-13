@@ -87,11 +87,6 @@ def _jsonable(o):
     return str(o)
 
 
-def read_json(cfg, name, folder="metrics"):
-    with open(ROOT / cfg["paths"][folder] / f"{name}.json") as f:
-        return json.load(f)
-
-
 def versions() -> dict:
     import numpy, scipy, sklearn, matplotlib, mlxtend, openpyxl, yaml as y
     import Orange

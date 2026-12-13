@@ -150,12 +150,6 @@ class C45Tree:
         return j, thr, g, gr
 
     # ----- prediction -----
-    def _leaf_for(self, row, node=None):
-        node = node or self.root_
-        while not node.is_leaf:
-            node = node.left if row[self.features_.index(node.feature)] <= node.threshold else node.right
-        return node
-
     def predict(self, X: pd.DataFrame) -> np.ndarray:
         A = X[self.features_].to_numpy(float)
         fi = {f: i for i, f in enumerate(self.features_)}

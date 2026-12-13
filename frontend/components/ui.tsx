@@ -89,7 +89,7 @@ export function Badge({ children, tone = "teal" }: { children: ReactNode; tone?:
 export function Unavailable({ what }: { what: string }) {
   return (
     <Callout tone="warn" title="Data unavailable">
-      {what} could not be loaded. Run <code className="rounded bg-white px-1">python -m src.export_dashboard</code> and rebuild. No substitute values are shown.
+      {what} could not be loaded. No substitute values are shown.
     </Callout>
   );
 }

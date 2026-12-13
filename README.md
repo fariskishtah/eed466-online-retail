@@ -6,19 +6,17 @@ Data-mining workflow: data audit → star-schema OLAP → RFM/K-means (+PCA) →
 - **Final report:** `report/EED466_Technical_Report.pdf` (also DOCX and Markdown source) · **Slides:** `presentation/EED466_Presentation.pptx`
 
 ## Requirements
-Python 3.11 (`.python-version`) and Node.js ≥ 20.9 (`frontend/package.json` engines). Google Chrome is needed only to render the report PDF.
+Python 3.11 (`.python-version`). Node.js ≥ 20.9 only for the dashboard (`frontend/package.json` engines).
 
-## Run (dependency order)
+## Run
 ```bash
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-lock.txt   # exact versions used for the committed results (requirements.txt holds looser ranges)
-python run_project.py --tests          # 1. analysis: downloads the data if absent, runs all stages, checks and pytest; writes outputs/run_manifest.json
-python -m src.build_report             # 2. documents: report DOCX/MD (+PDF via headless Chrome)
-python -m src.build_presentation && python -m src.build_docs
-python -m src.export_dashboard         # 3. public assets: aggregate JSON + final PDF/PPTX into frontend/public
-cd frontend && npm ci && npm test && npm run build   # 4. frontend build
+python run_project.py --tests          # downloads the data if absent, runs all stages, checks and pytest; writes outputs/
 ```
-Run the steps in this order: the export copies the documents built in step 2, and the frontend only reads `frontend/public`. The notebook `notebooks/EED466_Online_Retail.ipynb` calls the same stage functions. To use a local file instead of downloading, place the original `Online Retail.xlsx` in `data/raw/`.
+`run_project.py` runs the analysis in six stages, one per report section: data understanding, preprocessing, OLAP, clustering, classification, association. Each stage is a function in `run_project.py` that calls the modules in `src/`. The notebook `notebooks/EED466_Online_Retail.ipynb` calls the same stage functions one by one and shows their results. To use a local file instead of downloading, place the original `Online Retail.xlsx` in `data/raw/`.
+
+The report (`report/`) and slides (`presentation/`) are final documents written from these outputs. The dashboard reads the saved JSON in `frontend/public/data` (`cd frontend && npm ci && npm test && npm run build`).
 
 ## Deployment
 The Vercel project `eed466-online-retail` is connected to this GitHub repository (production branch `main`, Root Directory `frontend`), so a push to `main` deploys the committed `frontend/public` assets. See `docs/DEPLOYMENT.md`.
@@ -28,13 +26,13 @@ The Vercel project `eed466-online-retail` is connected to this GitHub repository
 
 ## Verified status (this run)
 - Data: 541,909 rows × 8, SHA-256 `43465a06f2ccf7c8…`, 2010-12-01 to 2011-12-09.
-- Programmatic checks passed: True (17 checks). pytest: {'returncode': 0, 'summary': '30 passed in 17.95s'}.
+- Programmatic checks passed: True (17 checks). pytest: 25 passed.
 - Seeds: 42 everywhere. Versions are recorded in `outputs/run_manifest.json`.
 
 ## Honest notes
 - The C4.5 implementation is C4.5-*style* (see report §6.3 for differences). CN2 is Orange's CN2Learner (ordered rules). Imbalance is not meaningful in this target, so no treatment is applied.
 - k = 2 has the highest silhouette; k = 3 was chosen for practical segmentation (report §5).
-- The raw data file is not redistributed. The DOCX is generated with python-docx and was not paginated through Word; the PDF is the reviewed version.
+- The raw data file is not redistributed. The PDF is the reviewed version of the report.
 
 ## Group members
 - Faris Kishtah

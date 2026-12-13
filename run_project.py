@@ -76,9 +76,6 @@ def stage_data(ctx):
     rec.table(pd.DataFrame(rev), "outlier_reversals", "Whether the largest lines are reversed by a same-customer cancellation.")
     res["outlier_reversals"] = rev
     # repeated invoice/product pairs vs duplicates
-    d = raw.drop_duplicates()
-    g = d.groupby(["InvoiceNo", "StockCode"]).size()
-    rep = g[g > 1].reset_index(name="lines").head(0)
     return ctx
 
 
@@ -126,7 +123,7 @@ def stage_olap(ctx):
     cov = olap.month_coverage(dd)
     rec.table(cov, "month_coverage", "Calendar coverage of each month in the data.")
     ex = olap.olap_examples(f, cfg)
-    for k in ["slice", "dice", "rollup_month", "rollup_quarter", "rollup_year", "drill_month", "drill_day", "top_cells"]:
+    for k in ["slice", "dice", "rollup_month", "rollup_quarter", "rollup_year", "drill_month", "drill_day"]:
         rec.table(ex[k], f"olap_{k}", f"OLAP {k}.")
     res["olap_cells"] = {"base_cells_month_country_product": ex["base_cells"], "dense_cartesian_cells": ex["dense_cartesian_cells"],
                          "fact_rows": len(fact)}
@@ -200,10 +197,6 @@ def stage_clustering(ctx):
     from sklearn.metrics import adjusted_rand_score
     res["kmeans"]["sensitivity_ari_without_top1pct_monetary"] = float(adjusted_rand_score(km.labels_[keep.to_numpy()], kms.labels_))
     res["kmeans"]["sensitivity_customers_removed"] = int((~keep).sum())
-    # raw-scale (unscaled, unlogged) contrast: what happens without transformation
-    km_raw = KMeans(n_clusters=k, n_init=cc["n_init"], random_state=cfg["seed"]).fit(rfm[["Recency", "Frequency", "Monetary"]].to_numpy(float))
-    res["kmeans"]["raw_scale_min_cluster_size"] = int(np.bincount(km_raw.labels_).min())
-    res["kmeans"]["raw_scale_ari_vs_final"] = float(adjusted_rand_score(km.labels_, km_raw.labels_))
     # PCA extension
     comp, var, load = cl.pca_extension(Z, km.labels_, cfg["seed"])
     rec.table(var, "pca_explained_variance", "PCA explained variance.")
@@ -309,9 +302,8 @@ def verify(ctx) -> dict:
     Xte_, yte_ = clf["_objects"]["X"][2], clf["_objects"]["y"][2]
     from src.evaluation import metrics as _m
     same = True
-    for algo, v in clf["selected_models"].items():
-        dl = clf["_objects"]["models"][(algo, v)]["dl"]
-        row = cmp_[(cmp_.split == "test") & (cmp_.model == ("C4.5-style" if algo == "c45" else "CN2 (Orange)")) & cmp_.variant.str.startswith(v)].iloc[0]
+    for algo, dl in clf["_objects"]["dls"].items():
+        row = cmp_[(cmp_.split == "test") & (cmp_.model == ("C4.5-style" if algo == "c45" else "CN2 (Orange)")) & cmp_.variant.str.startswith("original")].iloc[0]
         mm = _m(yte_, dl.predict(Xte_))
         same &= bool(row.n == len(te) and row.tp == mm["tp"] and row.fp == mm["fp"] and row.tn == mm["tn"] and row.fn == mm["fn"])
     ch["both_classifiers_scored_on_identical_test_customers"] = bool(same and set(te.CustomerID) == set(clf["_objects"]["splits"][2].CustomerID))

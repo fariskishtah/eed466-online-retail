@@ -93,8 +93,6 @@ def olap_examples(f: pd.DataFrame, cfg: dict) -> dict:
     res["drill_quarter"] = cube(q4, ["Quarter"])
     res["drill_month"] = cube(q4, ["Month"])
     res["drill_day"] = cube(f[f.Month == "2011-11"], ["Day"]).sort_values("sales_gbp", ascending=False).head(7)
-    # Country x Product x Time cube extract (top cells)
-    res["top_cells"] = base.sort_values("sales_gbp", ascending=False).head(10)
     return res
 
 

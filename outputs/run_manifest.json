@@ -1,6 +1,6 @@
 {
-  "run_timestamp_utc": "2026-12-13T16:12:50+00:00",
-  "runtime_seconds": 40.7,
+  "run_timestamp_utc": "2026-12-13T16:32:33+00:00",
+  "runtime_seconds": 40.0,
   "data_sha256": "43465a06f2ccf7c8b5bd2892bc7defb52f97487934fe93b16ae4c3936424676d",
   "data_source": "https://archive.ics.uci.edu/static/public/352/online+retail.zip",
   "data_doi": "https://doi.org/10.24432/C5BW33",
@@ -213,7 +213,7 @@
     "all_passed": true,
     "pytest": {
       "returncode": 0,
-      "summary": "30 passed in 17.95s"
+      "summary": "25 passed in 16.66s"
     }
   },
   "outputs": [
@@ -356,11 +356,6 @@
       "kind": "table",
       "path": "outputs/tables/olap_drill_day.csv",
       "caption": "OLAP drill_day."
-    },
-    {
-      "kind": "table",
-      "path": "outputs/tables/olap_top_cells.csv",
-      "caption": "OLAP top_cells."
     },
     {
       "kind": "table",

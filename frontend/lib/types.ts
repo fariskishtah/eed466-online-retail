@@ -1,4 +1,4 @@
-/** Data contract for frontend/public/data/*.json (written by `python -m src.export_dashboard`). */
+/** Data contract for frontend/public/data/*.json (saved project results). */
 export type Row = Record<string, string | number | boolean | null>;
 
 export interface Kpi { id: string; label: string; value: number; unit: "gbp" | "count" | "pct"; definition: string }
